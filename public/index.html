@@ -6,7 +6,7 @@
 <title>DashMood · Dashboard</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -449,7 +449,7 @@
     <div id="preset-grid" style="margin-top:8px"></div>
 
     <label style="margin-top:16px">UI skin</label>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px">
       <button id="skin-btn-default" data-action="setSkin" data-arg="" style="padding:10px 6px;border-radius:9px;border:2px solid var(--border);background:#1a1d27;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px">
         <div style="display:flex;gap:3px;margin-bottom:2px">
           <div style="width:28px;height:16px;border-radius:3px;background:linear-gradient(135deg,#2d35a0,#5b6af0)"></div>
@@ -470,6 +470,13 @@
           <div style="width:12px;height:16px;border-radius:5px;background:rgba(50,50,50,.7);border:1px solid rgba(255,255,255,.1)"></div>
         </div>
         <span style="font-size:11px;color:#86868b;font-family:-apple-system,sans-serif">macOS</span>
+      </button>
+      <button id="skin-btn-m3" data-action="setSkin" data-arg="m3" style="padding:10px 6px;border-radius:9px;border:2px solid var(--border);background:#1d1b20;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px">
+        <div style="display:flex;gap:3px;margin-bottom:2px">
+          <div style="width:28px;height:16px;border-radius:999px;background:#d0bcff"></div>
+          <div style="width:16px;height:16px;border-radius:6px;background:#4f378b"></div>
+        </div>
+        <span style="font-size:11px;color:#cac4d0;font-family:'Roboto Flex',system-ui,sans-serif">Material 3</span>
       </button>
     </div>
 

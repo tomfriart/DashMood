@@ -18,6 +18,11 @@ function paint({ gradient, bgColor, cardBg }) {
   style.setProperty('--bg-custom', bgColor);
   style.setProperty('--bg', bgColor);
   style.setProperty('--card-bg', cardBg || 'var(--surface)');
+  // Set only when customised, so a skin can tell a chosen colour from the default.
+  if (cardBg) style.setProperty('--user-card-bg', cardBg);
+  else style.removeProperty('--user-card-bg');
+  if (bgColor !== DEFAULT_BG) style.setProperty('--user-bg', bgColor);
+  else style.removeProperty('--user-bg');
 }
 export function applyTheme() {
   const { data } = state;
@@ -28,6 +33,7 @@ export function applyTheme() {
   body.toggle('hide-tags', data.hideTags);
   body.toggle('skin-win11', data.uiSkin === 'win11');
   body.toggle('skin-macos', data.uiSkin === 'macos');
+  body.toggle('skin-m3', data.uiSkin === 'm3');
 }
 
 const presets = () => [
@@ -65,7 +71,7 @@ function refresh() {
   renderPresets();
 }
 function renderSkins() {
-  for (const skin of ['default', 'win11', 'macos']) {
+  for (const skin of ['default', 'win11', 'macos', 'm3']) {
     const active = (state.data.uiSkin || 'default') === skin;
     const style = $(`skin-btn-${skin}`).style;
     style.borderColor = active ? 'var(--accent2)' : 'var(--border)';

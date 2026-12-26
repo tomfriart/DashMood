@@ -11,7 +11,7 @@ A self-hosted link dashboard with a second, **local** address for every item.
 - Optional local URL (`ip:port`) per item
 - Search across all tabs, tags, accent colours and Markdown notes
 - Reachability indicator per item
-- Themes, gradient presets and Windows 11 / macOS skins
+- Themes, gradient presets and Windows 11, macOS and Material 3 Expressive skins
 - Image uploads for item icons and the logo
 - JSON export and import, and a standalone read-only HTML export
 - Password-protected editing with undo

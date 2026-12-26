@@ -49,3 +49,7 @@ test('merge replaces matching tabs, replace drops the rest', () => {
   assert.deepEqual(mergeTabs(cur, [{ id: 'a', label: 'new' }, { id: 'c' }], 'merge').map(t => t.label ?? t.id), ['new', 'b', 'c']);
   assert.deepEqual(mergeTabs(cur, [{ id: 'c' }], 'replace'), [{ id: 'c' }]);
 });
+test('each shipped skin survives a save, unknown ones do not', () => {
+  for (const uiSkin of ['win11', 'macos', 'm3']) assert.equal(normalize({ uiSkin }).uiSkin, uiSkin);
+  assert.equal(normalize({ uiSkin: 'x" onload="' }).uiSkin, '');
+});

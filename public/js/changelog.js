@@ -1,5 +1,12 @@
 export const CHANGELOG = [
  {
+  "ver": "2.1.0",
+  "date": "2026-12-26",
+  "items": [
+   "Added: Material 3 Expressive UI skin, with colours derived from the selected gradient"
+  ]
+ },
+ {
   "ver": "2.0.0",
   "date": "2026-12-26",
   "items": [

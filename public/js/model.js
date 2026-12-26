@@ -1,5 +1,5 @@
 // Data model shared by the browser and the server.
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 export const ACCENT_COLORS = ['#5b6af0', '#f06060', '#50e3a4', '#ffb432', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
 export const DEFAULT_GRADIENT = { from: '#2d35a0', mid: '#3d47cc', to: '#5b6af0' };
 export const DEFAULT_BG = '#0f1117';
@@ -108,7 +108,7 @@ export function normalize(input) {
     hideTags: !!source.hideTags,
     statusInterval: Math.min(3600, Math.max(10, parseInt(source.statusInterval, 10) || 20)),
     accentPalette: palette.length ? palette : [...ACCENT_COLORS],
-    uiSkin: ['win11', 'macos'].includes(source.uiSkin) ? source.uiSkin : '',
+    uiSkin: ['win11', 'macos', 'm3'].includes(source.uiSkin) ? source.uiSkin : '',
     tabs,
   };
   delete data.password;

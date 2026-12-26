@@ -110,6 +110,8 @@ await page.click('#gradient-modal [data-action="closeGradientModal"]');
 assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--h-from')), '#2d35a0');
 await page.click('.gradient-btn');
 await page.click('#skin-btn-win11');
+await page.click('#skin-btn-m3');
+await page.waitForFunction(() => getComputedStyle(document.querySelector('.card-icon')).borderRadius === '16px');
 await page.click('#skin-btn-default');
 await page.locator('.preset-card').nth(1).click();
 await page.click('[data-action="applyGradient"]');
@@ -243,6 +245,32 @@ await page.keyboard.press('Enter');
 await settle();
 assert.equal((await saved()).subtitle, 'kept');
 step('expired session keeps the change');
+
+// Screenshots of the Material 3 skin, viewing and theme dialog.
+await page.click('.gradient-btn');
+await page.click('#skin-btn-m3');
+await page.locator('.preset-card').nth(2).click();
+await page.click('[data-action="applyGradient"]');
+await until(d => d.uiSkin === 'm3');
+await page.click('[data-action="toggleEditMode"]');
+await page.locator('body:not(.edit-mode)').waitFor();
+await page.locator('[data-action="openTab"]').first().click();
+await page.locator('a.card').first().hover();
+await page.waitForTimeout(900);
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('dash', 'm3') });
+await page.click('a.card', { button: 'right' });
+await page.waitForTimeout(700);
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('dash', 'm3-menu') });
+await page.keyboard.press('Escape');
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+await page.click('.gradient-btn');
+await page.waitForTimeout(700);
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('dash', 'm3-dialog') });
+await page.click('#gradient-modal [data-action="closeGradientModal"]');
+step('material 3 skin');
 
 // Long press on a phone opens the menu and does not follow the link.
 const phone = await browser.newContext({ ...devices['iPhone 13'] });
