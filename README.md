@@ -20,30 +20,20 @@ No database and no npm dependencies: one Node.js process and a data folder.
 
 ## Install on Unraid
 
-The repository and image are private, so you need two GitHub tokens:
+Run this in the Unraid terminal.
 
-| Token | Used for | Create it under *Settings → Developer settings* |
-|---|---|---|
-| Fine-grained: repository **DashMood**, **Contents: Read-only** | downloading the template | *Personal access tokens → Fine-grained tokens* |
-| Classic: scope **`read:packages`** only | pulling the image | *Personal access tokens → Tokens (classic)* |
-
-Run the following in the Unraid terminal.
-
-**1. Download the template.** Paste the fine-grained token when asked; it is not shown or saved.
+**1. Download the template.**
 
 ```sh
-read -rsp "GitHub token: " GH_TOKEN; echo
-wget --header="Authorization: Bearer $GH_TOKEN" \
-  -O /tmp/dashmood.xml \
-  https://raw.githubusercontent.com/tomfriart/DashMood/main/unraid/dashmood.xml \
-  && mv /tmp/dashmood.xml /boot/config/plugins/dockerMan/templates-user/my-DashMood.xml
-unset GH_TOKEN
+wget -O /boot/config/plugins/dockerMan/templates-user/my-DashMood.xml \
+  https://raw.githubusercontent.com/tomfriart/DashMood/main/unraid/dashmood.xml
 ```
 
-**2. Log in to the image registry.** Paste the classic token as the password.
+**2. Only if pulling the image is refused (`denied` or `unauthorized`)**, the image is not public. Log in with
+a classic GitHub token that has only the `read:packages` scope:
 
 ```sh
-docker login ghcr.io -u tomfriart
+docker login ghcr.io -u <github-user>
 ```
 
 **3. Add the container.** Go to **Docker → Add Container**, pick **DashMood** under *Template*, check the
@@ -59,7 +49,6 @@ port and data path, and click **Apply**. The dashboard is then at `http://<serve
 ## Plain Docker
 
 ```sh
-docker login ghcr.io -u tomfriart
 docker run -d --name dashmood --restart unless-stopped \
   -p 8095:8080 -v /path/to/data:/data \
   ghcr.io/tomfriart/dashmood:latest
