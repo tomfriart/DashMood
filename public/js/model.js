@@ -1,5 +1,5 @@
 // Data model shared by the browser and the server.
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 export const ACCENT_COLORS = ['#5b6af0', '#f06060', '#50e3a4', '#ffb432', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
 export const DEFAULT_GRADIENT = { from: '#2d35a0', mid: '#3d47cc', to: '#5b6af0' };
 export const DEFAULT_BG = '#0f1117';
@@ -114,6 +114,16 @@ export function normalize(input) {
   delete data.password;
   delete data.activeTab;
   return data;
+}
+
+// What picking a colour preset changes. A card colour that came from a preset is
+// undone by the next preset; one chosen by hand is left alone.
+export function presetPatch(preset, cardBg, presets) {
+  const patch = { gradient: { from: preset.from, mid: preset.mid, to: preset.to } };
+  if (preset.bg) patch.bgColor = preset.bg;
+  if (preset.card) patch.cardBg = preset.card;
+  else if (cardBg && presets.some(p => p.card === cardBg)) patch.cardBg = '';
+  return patch;
 }
 
 export function parseImport(text) {

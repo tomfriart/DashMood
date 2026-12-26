@@ -2,7 +2,7 @@
 import { $, register, openModal, closeModal, onModalClose, h } from './dom.js';
 import { state, save } from './state.js';
 import { GRADIENT_PRESETS } from './constants.js';
-import { ACCENT_COLORS, DEFAULT_BG } from './model.js';
+import { ACCENT_COLORS, DEFAULT_BG, presetPatch } from './model.js';
 
 const CARD_FALLBACK = '#1a1d27';
 let draft = null; // colours being previewed in the dialog
@@ -18,6 +18,10 @@ function paint({ gradient, bgColor, cardBg }) {
   style.setProperty('--bg-custom', bgColor);
   style.setProperty('--bg', bgColor);
   style.setProperty('--card-bg', cardBg || 'var(--surface)');
+  // Unraid also recolours accents and surfaces; the other skins bring their own.
+  const unraid = GRADIENT_PRESETS.find(p => p.name === 'Unraid');
+  const isUnraid = !state.data.uiSkin && ['from', 'mid', 'to'].every(k => gradient[k] === unraid[k]);
+  document.body.classList.toggle('palette-unraid', isUnraid);
   // Set only when customised, so a skin can tell a chosen colour from the default.
   if (cardBg) style.setProperty('--user-card-bg', cardBg);
   else style.removeProperty('--user-card-bg');
@@ -119,8 +123,8 @@ register({
   liveCardBg: el => change({ cardBg: el.value }),
   resetCardBg: () => change({ cardBg: '' }),
   pickPreset: el => {
-    const p = presets()[Number(el.dataset.arg)];
-    change({ gradient: { from: p.from, mid: p.mid, to: p.to }, ...(p.bg ? { bgColor: p.bg } : {}) });
+    const all = presets();
+    change(presetPatch(all[Number(el.dataset.arg)], draft.cardBg, all));
   },
   saveCustomPreset: () => {
     state.data.customGradient = { ...draft.gradient };

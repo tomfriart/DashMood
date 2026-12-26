@@ -719,6 +719,10 @@ body.skin-m3.compact-mode .card-icon{width:32px;height:32px;border-radius:11px}
   body.skin-m3 *{transition:none!important;animation:none!important}
 }
 
+/* ── Unraid preset (default skin) ── */
+body.palette-unraid{--surface:#232222;--surface2:#2e2d2d;--border:#3d3b3b;--card-hover:#2f2e2e;--accent:#ff8c2f;--accent2:#ff8c2f;--muted:#9c9999}
+body.palette-unraid .btn-primary:hover{background:#f15a2c}
+
 /* ── DashMood additions ── */
 [data-hov]:hover{filter:brightness(1.35)}
 #import-ta:focus{border-color:var(--accent)!important}

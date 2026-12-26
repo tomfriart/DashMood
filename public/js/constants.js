@@ -98,6 +98,14 @@ export const GRADIENT_PRESETS = [
   "to": "#4c566a"
  },
  {
+  "name": "Unraid",
+  "from": "#e22828",
+  "mid": "#f15a2c",
+  "to": "#ff8c2f",
+  "bg": "#1c1b1b",
+  "card": "#262626"
+ },
+ {
   "name": "Win11 Blue",
   "from": "#003a8c",
   "mid": "#005fb8",

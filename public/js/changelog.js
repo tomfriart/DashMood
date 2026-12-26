@@ -1,5 +1,12 @@
 export const CHANGELOG = [
  {
+  "ver": "2.2.0",
+  "date": "2026-12-26",
+  "items": [
+   "Added: Unraid colour preset"
+  ]
+ },
+ {
   "ver": "2.1.0",
   "date": "2026-12-26",
   "items": [
