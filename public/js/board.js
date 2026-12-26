@@ -109,7 +109,7 @@ function tabHTML(tab) {
   const button = (action, title, glyph, cls = 'tab-icon-btn', style = '') =>
     `<button class="${cls}" data-action="${action}" data-arg="${id}" title="${title}"${style ? ` style="${style}" data-hov` : ''}>${glyph}</button>`;
   const tint = (rgb, text) => `background:rgba(${rgb},.35);color:${text};border-color:rgba(${rgb},.3)`;
-  return `<div class="tab-wrap" data-tabid="${id}" draggable="${state.editMode}">
+  return `<div class="tab-wrap${tab.id === activeTab().id ? ' current' : ''}" data-tabid="${id}" draggable="${state.editMode}">
     <span class="tab-drag-handle">⠿</span>
     <a href="#" class="tab-link${tab.id === activeTab().id ? ' active' : ''}" data-action="openTab" data-arg="${id}" draggable="false">
       <span class="tab-icon-display">${tabIcon(tab.icon, '15px')}</span>${h(tab.label)}</a>
@@ -461,7 +461,7 @@ register({
   toggleEditMode,
   onTitleInput: el => { state.data.title = el.value || 'Dashboard'; save(); },
   onSubtitleInput: el => { state.data.subtitle = el.value || 'DashMood'; save(); },
-  openTab: (el, event) => { event.preventDefault(); if (!state.editMode) activateTab(arg(el)); },
+  openTab: (el, event) => { event.preventDefault(); activateTab(arg(el)); },
   switchTab: el => activateTab(arg(el)),
   navScroll: el => $('main-nav').scrollBy({ left: Number(arg(el)) * 200, behavior: 'smooth' }),
   openSettings: () => openSettings('general'),

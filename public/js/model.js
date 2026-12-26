@@ -155,3 +155,18 @@ export function mergeTabs(current, incoming, mode) {
   }
   return result;
 }
+
+// A dropped or pasted link, ready for the Add item dialog; null if it is not a web link.
+export function linkDraft(text, label = '') {
+  const line = String(text).split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith('#')) ?? '';
+  if (!line || /\s/.test(line)) return null;
+  const bare = /^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([/?#].*)?$/i.test(line) || /^[\w-]+:\d+([/?#].*)?$/.test(line);
+  const url = bare ? `http://${line}` : line;
+  let target;
+  try { target = new URL(url); } catch { return null; }
+  if (!['http:', 'https:'].includes(target.protocol)) return null;
+  const host = target.hostname.replace(/^www\./, '');
+  const short = /^[\d.]+$|^\[/.test(host) ? target.host : host.split('.')[0].replace(/^./, c => c.toUpperCase());
+  const title = label.trim();
+  return { url, name: title && !title.includes('://') && title !== line ? title.slice(0, 80) : short };
+}

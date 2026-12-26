@@ -3,6 +3,8 @@ export const CHANGELOG = [
   "ver": "2.4.0",
   "date": "2026-12-26",
   "items": [
+   "Added: drop or paste a link in edit mode to create an item",
+   "Changed: only the selected tab shows its edit buttons, and delete buttons have more space around them",
    "Added: setting to hide the public IP and stop asking the outside service for it",
    "Added: can be put on a phone's home screen with the DashMood icon"
   ]

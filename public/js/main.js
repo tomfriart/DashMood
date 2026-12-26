@@ -1,4 +1,5 @@
 // Startup, global shortcuts and the small header widgets.
+import './linkdrop.js';
 import { $, h, register, isOpen, openModal, closeModal } from './dom.js';
 import { state, load, undo, hideToast } from './state.js';
 import { CHANGELOG } from './changelog.js';

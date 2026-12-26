@@ -135,7 +135,7 @@ await page.click('#export-modal [data-action="closeModal"]');
 data = await until(d => d.tabs.length === 2);
 const ids = data.tabs.flatMap(t => t.columns.flatMap(c => c.items.map(i => i.id)));
 assert.equal(new Set(ids).size, ids.length);
-await page.locator('[data-action="switchTab"]', { hasText: 'Old' }).click();
+await page.locator('.tab-link', { hasText: 'Old' }).click();
 assert.equal(await page.locator('a.card', { hasText: 'Bad' }).getAttribute('href'), '#');
 step('import of a 1.19.5 export');
 
@@ -150,6 +150,7 @@ await page.click('[data-action="closeTabSettings"]');
 await page.locator('[data-action="deleteTab"]').last().click();
 await page.click('#confirm-ok-btn');
 await page.keyboard.press('Control+z');
+await page.locator('.tab-wrap').last().locator('.tab-link').click();
 await page.locator('[data-action="openTabIconModal"]').last().click();
 await page.locator('#tab-svg-icon-grid .emoji-btn').first().click();
 await page.click('[data-action="saveTabIcon"]');
@@ -177,7 +178,7 @@ assert.equal(data.tabs.at(-1).colCount, 2);
 step('tabs, undo, settings, tags, logo upload');
 
 // Columns, move, duplicate, notes, drag.
-await page.locator('[data-action="switchTab"]').first().click();
+await page.locator('.tab-link').first().click();
 await page.locator('.card').first().hover();
 await page.locator('[data-action="dupeItem"]').first().click();
 await page.click('.ghost-col');
@@ -303,6 +304,43 @@ await page.keyboard.press('Enter');
 await page.locator('body.edit-mode').waitFor();
 assert.equal((await page.request.get(new URL('manifest.webmanifest', page.url()).href)).headers()['content-type'], 'application/manifest+json');
 step('public IP switch and home-screen manifest');
+
+// A dropped link and a pasted address open the Add item dialog already filled in.
+const send = (type, selector, data) => page.evaluate(([type, selector, data]) => {
+  const transfer = new DataTransfer();
+  for (const [key, value] of Object.entries(data)) transfer.setData(key, value);
+  const target = document.querySelector(selector);
+  if (type === 'paste') return target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }));
+  for (const name of ['dragover', 'drop']) target.dispatchEvent(new DragEvent(name, { dataTransfer: transfer, bubbles: true, cancelable: true }));
+}, [type, selector, data]);
+const items = () => page.locator('.col-wrap').first().locator('a.card').count();
+const had = await items();
+await send('drop', '.col-wrap', { 'text/uri-list': 'https://docs.example.com/start', 'text/html': '<a href="https://docs.example.com/start">Team docs</a>' });
+assert.equal(await page.inputValue('#inp-name'), 'Team docs');
+assert.equal(await page.inputValue('#inp-url'), 'https://docs.example.com/start');
+await page.click('#item-save-btn');
+assert.equal(await items(), had + 1);
+await send('paste', 'body', { 'text/plain': '192.168.1.10:8096' });
+assert.equal(await page.inputValue('#inp-url'), 'http://192.168.1.10:8096');
+await page.keyboard.press('Escape');
+await send('paste', 'body', { 'text/plain': 'just some words' });
+assert.equal(await page.locator('#item-modal.open').count(), 0);
+step('drop and paste a link');
+
+// Only the selected tab shows edit buttons, and the others can still be opened.
+assert.equal(await page.locator('.tab-edit-row:visible').count(), 1);
+if (await page.locator('.tab-wrap').count() < 2) {
+  await page.click('.add-tab-btn');
+  await page.fill('#inp-tab-name', 'Second');
+  await page.keyboard.press('Enter');
+}
+await page.locator('.tab-wrap:not(.current) .tab-link').first().click();
+assert.equal(await page.locator('.tab-edit-row:visible').count(), 1);
+const order = () => page.$$eval('.tab-wrap', tabs => tabs.map(t => t.dataset.tabid));
+const was = await order();
+await page.locator('.tab-wrap:not(.current) .tab-link').first().dragTo(page.locator('.tab-wrap.current'));
+assert.notDeepEqual(await order(), was, 'an unselected tab can still be dragged');
+step('edit buttons on the selected tab only');
 
 // Screenshots of the Material 3 skin, viewing and theme dialog.
 await page.click('.gradient-btn');

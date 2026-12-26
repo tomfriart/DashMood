@@ -401,8 +401,9 @@ body.edit-mode .tab-drag-handle{display:flex;align-items:center}
 .tab-icon-display{font-size:15px;line-height:1;color:inherit;display:inline-flex;align-items:center}
 
 .tab-edit-row{display:none;align-items:center;gap:4px;padding:4px 8px;}
-body.edit-mode .tab-link{display:none}
-body.edit-mode .tab-edit-row{display:flex}
+/* Only the selected tab shows its edit buttons; the others stay plain links. */
+body.edit-mode .tab-wrap.current .tab-link{display:none}
+body.edit-mode .tab-wrap.current .tab-edit-row{display:flex}
 
 .tab-icon-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:5px;font-size:14px;cursor:pointer;transition:background .15s;line-height:1;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;}
 .tab-icon-btn:hover{background:rgba(255,255,255,.2)}
@@ -727,6 +728,9 @@ body.palette-unraid{--surface:#232222;--surface2:#2e2d2d;--border:#3d3b3b;--card
 body.palette-unraid .btn-primary:hover{background:#f15a2c}
 
 /* ── DashMood additions ── */
+/* Keep delete apart from its neighbours so it is not hit by accident. */
+.card-delete,.del-col-btn,.tab-del{margin-left:10px}
+.col-wrap.link-over{outline:2px dashed var(--accent);outline-offset:6px;border-radius:10px}
 .ip-chip[hidden]{display:none!important}
 [data-hov]:hover{filter:brightness(1.35)}
 #import-ta:focus{border-color:var(--accent)!important}
