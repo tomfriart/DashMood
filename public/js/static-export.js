@@ -23,7 +23,7 @@ nav{display:flex;background:rgba(0,0,0,.25);padding:0 12px;overflow-x:auto;borde
 .tab-btn.active{border-bottom-color:#fff;color:#fff}
 svg{width:100%;height:100%;stroke:currentColor;fill:none}
 main{padding:28px;display:grid;gap:24px;max-width:1600px;margin:0 auto}
-@media(max-width:700px){body{zoom:1}main{padding:12px;gap:14px;grid-template-columns:1fr!important}}
+@media(max-width:700px){body{zoom:1}main{padding:12px;gap:14px;grid-template-columns:minmax(0,1fr)!important}}
 .column-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;user-select:none;background:none;border:none;width:100%;color:var(--muted);text-align:left}
 .column-title{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;flex:1}
 .chevron{transition:transform .2s}
@@ -92,7 +92,7 @@ export function buildStaticHTML(data, tabs, images) {
 <header><div class="logo">${logo}</div><div class="header-title"><span class="subtitle">${esc(data.subtitle)}</span><span class="title">${esc(data.title)}</span></div>
 <input class="search" id="q" type="search" placeholder="Search…" autocomplete="off"></header>
 ${tabs.length > 1 ? `<nav>${tabs.map((t, i) => `<button class="tab-btn${i ? '' : ' active'}" data-tab="${esc(t.id)}">${glyph(t.icon, '🏠', '15px')}${esc(t.label)}</button>`).join('')}</nav>` : ''}
-${tabs.map((t, i) => `<main data-tab="${esc(t.id)}" style="grid-template-columns:repeat(${t.colCount},1fr);display:${i ? 'none' : 'grid'}">${t.columns.map(column).join('\n')}</main>`).join('\n')}
+${tabs.map((t, i) => `<main data-tab="${esc(t.id)}" style="grid-template-columns:repeat(${t.colCount},minmax(0,1fr));display:${i ? 'none' : 'grid'}">${t.columns.map(column).join('\n')}</main>`).join('\n')}
 <div id="menu" hidden><button type="button" id="m-url">↗ Open</button><button type="button" id="m-local">⌂ Open local</button></div>
 <script>${script}</` + `script></body></html>`;
 }

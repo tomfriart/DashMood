@@ -419,7 +419,7 @@ body.edit-mode .add-tab-btn{display:flex;align-items:center;gap:4px}
 .settings-btn.active .gear{transform:rotate(60deg)}
 
 /* ── GRID ── */
-main{padding:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1600px;margin:0 auto}
+main{padding:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;max-width:1600px;margin:0 auto}
 
 /* ── COLUMN ── */
 .col-wrap{display:flex;flex-direction:column;transition:opacity .15s}
@@ -557,7 +557,7 @@ body.edit-mode .ghost-item{display:flex}
 .saving-pulse{animation:savePulse .8s ease-in-out infinite}
 .saved-badge{display:none;position:absolute;top:3px;right:3px;background:rgba(80,227,164,.3);border-radius:3px;font-size:8px;padding:1px 4px;color:#50e3a4;font-family:'IBM Plex Mono',monospace;}
 
-@media(max-width:1100px){main{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ── MOBILE / TOUCH ── */
 @media(max-width:700px){
@@ -582,7 +582,7 @@ body.edit-mode .ghost-item{display:flex}
   .settings-btn{padding:8px 10px;font-size:12px}
   .add-tab-btn{padding:6px 10px;font-size:11px}
   .nav-scroll-btn{display:none!important}
-  main{padding:12px;gap:14px;grid-template-columns:1fr!important}
+  main{padding:12px;gap:14px;grid-template-columns:minmax(0,1fr)!important}
   .column-header{gap:4px}
   .column-title-text{font-size:11px}
   .card{padding:13px 12px;gap:10px}

@@ -94,8 +94,12 @@ test/run-e2e.sh             # browser test, needs Docker
 DATA_DIR=./data npm start   # http://localhost:8080
 ```
 
-A push to `main` runs the tests and publishes `ghcr.io/tomfriart/dashmood:latest`. A `v*` tag also
-publishes that version number.
+### Releasing
+
+Raise the version in `package.json` and `public/js/model.js`, add a history entry to
+`public/js/changelog.js`, and push to `main`. The tests check that the three agree, then the image is published
+as `ghcr.io/tomfriart/dashmood:<version>` and `:latest`, with a matching GitHub release. A push without a new
+version only runs the tests.
 
 ## License
 

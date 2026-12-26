@@ -1,5 +1,14 @@
 export const CHANGELOG = [
  {
+  "ver": "2.2.1",
+  "date": "2026-12-26",
+  "items": [
+   "Fixed: long item names no longer widen their column, on hover or otherwise",
+   "Changed: the Unraid banner is 15% darker",
+   "Changed: images and releases carry version numbers instead of commit hashes"
+  ]
+ },
+ {
   "ver": "2.2.0",
   "date": "2026-12-26",
   "items": [

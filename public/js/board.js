@@ -89,7 +89,7 @@ function columnHTML(col) {
 export function renderGrid() {
   const tab = activeTab();
   const grid = $('main-grid');
-  grid.style.gridTemplateColumns = `repeat(${tab.colCount},1fr)`;
+  grid.style.gridTemplateColumns = `repeat(${tab.colCount},minmax(0,1fr))`;
   if (!tab.columns.length) {
     grid.innerHTML = state.editMode
       ? '<div class="empty-tab ghost-col" style="grid-column:1/-1" data-action="openColModal"><div class="ghost-icon">＋</div><div>Add a column to get started.</div></div>'

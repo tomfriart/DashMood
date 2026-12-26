@@ -246,6 +246,25 @@ await settle();
 assert.equal((await saved()).subtitle, 'kept');
 step('expired session keeps the change');
 
+// A long name must not widen its column, with or without the hover button.
+const widths = () => page.$$eval('.col-wrap', cols => cols.map(c => Math.round(c.getBoundingClientRect().width)));
+await page.locator('.card').first().hover();
+await page.locator('[data-action="editItem"]').first().click();
+await page.fill('#inp-name', 'A very long item name that cannot fit inside one column '.repeat(3));
+await page.click('#item-save-btn');
+await page.click('[data-action="toggleEditMode"]');
+await page.locator('body:not(.edit-mode)').waitFor();
+const before = await widths();
+assert.equal(new Set(before).size, 1, `unequal columns: ${before}`);
+await page.locator('.card').first().hover();
+await page.locator('.card-note-btn:visible').first().waitFor();
+assert.deepEqual(await widths(), before);
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+step('long names keep columns equal');
+
 // Screenshots of the Material 3 skin, viewing and theme dialog.
 await page.click('.gradient-btn');
 await page.click('#skin-btn-m3');

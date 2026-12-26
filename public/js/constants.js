@@ -99,9 +99,9 @@ export const GRADIENT_PRESETS = [
  },
  {
   "name": "Unraid",
-  "from": "#e22828",
-  "mid": "#f15a2c",
-  "to": "#ff8c2f",
+  "from": "#c02222",
+  "mid": "#cd4d25",
+  "to": "#d97728",
   "bg": "#1c1b1b",
   "card": "#262626"
  },
