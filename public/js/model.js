@@ -1,5 +1,7 @@
 // Data model shared by the browser and the server.
-export const VERSION = '2.2.2';
+export const VERSION = '2.3.0';
+export const DEFAULT_LOGO = 'logo.svg';
+export const isLogoImage = logo => logo === DEFAULT_LOGO || logo.startsWith('images/');
 export const ACCENT_COLORS = ['#5b6af0', '#f06060', '#50e3a4', '#ffb432', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
 export const DEFAULT_GRADIENT = { from: '#2d35a0', mid: '#3d47cc', to: '#5b6af0' };
 export const DEFAULT_BG = '#0f1117';
@@ -29,7 +31,7 @@ export function localHref(localUrl) {
 
 export function emptyDashboard() {
   return {
-    title: 'Dashboard', subtitle: 'DashMood', logo: '🤖',
+    title: 'Dashboard', subtitle: 'DashMood', logo: DEFAULT_LOGO,
     gradient: { ...DEFAULT_GRADIENT }, bgColor: DEFAULT_BG, cardBg: '', customGradient: null,
     tabs: [{ id: 'tab-1', label: 'Dashboard', icon: '🏠', colCount: 4, columns: [] }],
   };
@@ -105,7 +107,8 @@ export function normalize(input) {
     ...source,
     title: str(source.title) || base.title,
     subtitle: str(source.subtitle) || base.subtitle,
-    logo: str(source.logo) || base.logo,
+    // The robot was the default before DashMood had a logo of its own.
+    logo: (source.logo !== '🤖' && str(source.logo)) || base.logo,
     gradient: gradient(source.gradient, DEFAULT_GRADIENT),
     customGradient: isObject(source.customGradient) ? gradient(source.customGradient, DEFAULT_GRADIENT) : null,
     bgColor: color(source.bgColor, DEFAULT_BG),

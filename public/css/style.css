@@ -24,6 +24,9 @@ header{
   cursor:default;transition:background .2s;user-select:none;overflow:hidden;
 }
 .logo img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+/* The DashMood logo draws its own frosted frame, so the box behind it stays clear. */
+body .logo:has(img[src="logo.svg"]){background:transparent}
+body .logo img[src="logo.svg"]{border-radius:0}
 body.edit-mode .logo{cursor:pointer;border:2px dashed rgba(255,255,255,.4)}
 body.edit-mode .logo:hover{background:rgba(255,255,255,.25)}
 .logo-hint{display:none;position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);

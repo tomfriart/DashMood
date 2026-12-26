@@ -1,5 +1,6 @@
 FROM node:22-alpine
 LABEL org.opencontainers.image.title="DashMood" \
+      net.unraid.docker.icon="https://raw.githubusercontent.com/tomfriart/DashMood/main/public/icon.png" \
       org.opencontainers.image.description="Self-hosted link dashboard with local URL support"
 ENV NODE_ENV=production DATA_DIR=/data PORT=8080 PUID=99 PGID=100
 WORKDIR /app

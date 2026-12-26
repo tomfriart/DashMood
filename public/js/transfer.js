@@ -1,7 +1,7 @@
 // Export, import and the static HTML download.
 import { $, $$, h, register, openModal, download } from './dom.js';
 import { state, hooks, save, replaceData, pushUndo } from './state.js';
-import { VERSION, parseImport, mergeTabs } from './model.js';
+import { VERSION, parseImport, mergeTabs, isLogoImage } from './model.js';
 import { tabIcon } from './icons.js';
 import { buildStaticHTML } from './static-export.js';
 
@@ -86,7 +86,7 @@ async function downloadStatic() {
   if (!tabs.length) return say('⚠ Select at least one tab.');
   button.disabled = true;
   say('Embedding images…');
-  const paths = new Set([state.data.logo, ...tabs.flatMap(t => t.columns.flatMap(c => c.items.map(i => i.icon)))].filter(p => p.startsWith('images/')));
+  const paths = new Set([state.data.logo, ...tabs.flatMap(t => t.columns.flatMap(c => c.items.map(i => i.icon)))].filter(p => isLogoImage(p)));
   const images = {};
   for (const path of paths) images[path] = await dataURL(path);
   download(`${state.data.subtitle}-dashboard-static-${today()}.html`, 'text/html', buildStaticHTML(state.data, tabs, images));

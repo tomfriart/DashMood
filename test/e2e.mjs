@@ -265,6 +265,22 @@ await page.keyboard.press('Enter');
 await page.locator('body.edit-mode').waitFor();
 step('long names keep columns equal');
 
+// The header of a fresh dashboard is checked by the tests above; here the logo can be chosen again.
+await page.click('#logo-el');
+await page.locator('#logo-emoji-grid [data-arg="logo.svg"]').click();
+await page.click('#logo-modal [data-action="saveLogo"]');
+await settle();
+assert.equal((await saved()).logo, 'logo.svg');
+await page.waitForFunction(() => document.querySelector('#logo-el img')?.naturalWidth > 0);
+assert.equal(await page.getAttribute('link[rel="icon"]', 'href'), 'logo.svg');
+await page.click('[data-action="openExportModal"]');
+await page.click('[data-action="showStaticPanel"]');
+const [exported] = await Promise.all([page.waitForEvent('download'), page.click('#static-dl-btn')]);
+assert.match(await readFile(await exported.path(), 'utf8'), /<div class="logo logo-own"><img src="data:image\/svg\+xml;base64,/);
+await page.keyboard.press('Escape');
+await page.screenshot({ path: '/shots/logo.png', clip: { x: 0, y: 0, width: 600, height: 90 } });
+step('DashMood logo, favicon and static export');
+
 // Screenshots of the Material 3 skin, viewing and theme dialog.
 await page.click('.gradient-btn');
 await page.click('#skin-btn-m3');

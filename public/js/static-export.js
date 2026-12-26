@@ -1,5 +1,5 @@
 // Builds a standalone, read-only HTML copy of selected tabs.
-import { safeHref, localHref, isColor } from './model.js';
+import { safeHref, localHref, isColor, DEFAULT_LOGO, isLogoImage } from './model.js';
 import { SVG_ICONS } from './constants.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,6 +13,7 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
 header{background:linear-gradient(135deg,${data.gradient.from} 0%,${data.gradient.mid} 55%,${data.gradient.to} 100%);padding:14px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
 .logo{width:42px;height:42px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
+.logo.logo-own{background:none}
 .header-title{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
 .subtitle{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7;color:#c5caf9}
 .title{font-size:24px;font-weight:600;color:#fff}
@@ -72,10 +73,10 @@ export function buildStaticHTML(data, tabs, images) {
     if (/^https?:\/\//i.test(value)) return img(value);
     return value.startsWith('svg:') ? svg(value.slice(4), '22px') : esc(value);
   };
-  const logo = data.logo.startsWith('images/') ? (images[data.logo] ? img(images[data.logo]) : '🤖') : esc(data.logo);
-  const favicon = data.logo.startsWith('images/') && images[data.logo]
+  const logo = isLogoImage(data.logo) ? (images[data.logo] ? img(images[data.logo]) : '🔗') : esc(data.logo);
+  const favicon = isLogoImage(data.logo) && images[data.logo]
     ? images[data.logo]
-    : `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="85" x="50%" text-anchor="middle">${esc(data.logo.startsWith('images/') ? '🤖' : data.logo)}</text></svg>`)}`;
+    : `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="85" x="50%" text-anchor="middle">${esc(isLogoImage(data.logo) ? '🔗' : data.logo)}</text></svg>`)}`;
 
   const card = item => `<a class="card" href="${esc(safeHref(item.url) || '#')}" target="_blank" rel="noopener noreferrer" data-local="${esc(localHref(item.localUrl))}" data-search="${esc(`${item.name}|${item.desc}|${item.tags.join(' ')}`)}"${item.accent ? ` style="border-left:3px solid ${item.accent}"` : ''}>
 <div class="card-icon">${icon(item.icon)}</div><div class="card-info"><div class="card-name">${esc(item.name)}</div>${item.desc ? `<div class="card-desc">${esc(item.desc)}</div>` : ''}${item.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div></a>`;
@@ -89,7 +90,7 @@ export function buildStaticHTML(data, tabs, images) {
 <link rel="icon" href="${esc(favicon)}">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>${css(data)}</style></head><body>
-<header><div class="logo">${logo}</div><div class="header-title"><span class="subtitle">${esc(data.subtitle)}</span><span class="title">${esc(data.title)}</span></div>
+<header><div class="logo${data.logo === DEFAULT_LOGO ? ' logo-own' : ''}">${logo}</div><div class="header-title"><span class="subtitle">${esc(data.subtitle)}</span><span class="title">${esc(data.title)}</span></div>
 <input class="search" id="q" type="search" placeholder="Search…" autocomplete="off"></header>
 ${tabs.length > 1 ? `<nav>${tabs.map((t, i) => `<button class="tab-btn${i ? '' : ' active'}" data-tab="${esc(t.id)}">${glyph(t.icon, '🏠', '15px')}${esc(t.label)}</button>`).join('')}</nav>` : ''}
 ${tabs.map((t, i) => `<main data-tab="${esc(t.id)}" style="grid-template-columns:repeat(${t.colCount},minmax(0,1fr));display:${i ? 'none' : 'grid'}">${t.columns.map(column).join('\n')}</main>`).join('\n')}

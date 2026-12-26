@@ -1,5 +1,13 @@
 export const CHANGELOG = [
  {
+  "ver": "2.3.0",
+  "date": "2026-12-26",
+  "items": [
+   "Added: DashMood logo, used as the default header logo, browser-tab icon and Unraid icon",
+   "Changed: dashboards still showing the old robot default now show the new logo"
+  ]
+ },
+ {
   "ver": "2.2.2",
   "date": "2026-12-26",
   "items": [

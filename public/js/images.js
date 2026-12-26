@@ -1,3 +1,5 @@
+import { logoHTML } from './board.js';
+import { DEFAULT_LOGO } from './model.js';
 // Image picker shared by the item dialog and the logo dialog.
 import { api } from './api.js';
 import { $, $$, h, register, openModal, closeModal, onModalClose, focusSoon, showConfirm } from './dom.js';
@@ -79,13 +81,14 @@ function showLogoSelection(path) {
   $('logo-sel-thumb').innerHTML = path ? `<img src="${h(path)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px">` : '';
   $('logo-sel-name').textContent = path ? path.replace('images/', '') : '';
 }
-const previewLogo = logo => { $('logo-el').innerHTML = logo.startsWith('images/') ? `<img src="${h(logo)}" alt="logo">` : h(logo); };
+const previewLogo = logo => { $('logo-el').innerHTML = logoHTML(logo); };
 function openLogoModal() {
   if (!state.editMode) return;
   logoChoice = null;
   const { logo } = state.data;
   $('logo-image-browser').style.display = 'none';
-  $('logo-emoji-grid').innerHTML = LOGO_EMOJIS.map(e => `<div class="emoji-btn${e === logo ? ' selected' : ''}" data-action="pickLogoEmoji" data-arg="${e}">${e}</div>`).join('');
+  const own = `<div class="emoji-btn${logo === DEFAULT_LOGO ? ' selected' : ''}" data-action="pickLogoEmoji" data-arg="${DEFAULT_LOGO}" title="DashMood logo"><img src="${DEFAULT_LOGO}" alt="DashMood logo" width="24" height="24"></div>`;
+  $('logo-emoji-grid').innerHTML = own + LOGO_EMOJIS.map(e => `<div class="emoji-btn${e === logo ? ' selected' : ''}" data-action="pickLogoEmoji" data-arg="${e}">${e}</div>`).join('');
   showLogoSelection(logo.startsWith('images/') ? logo : null);
   openModal('logo-modal');
 }

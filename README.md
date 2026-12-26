@@ -1,3 +1,5 @@
+<img src="public/icon.png" alt="DashMood logo" width="96">
+
 # DashMood
 
 A self-hosted link dashboard with a second, **local** address for every item.

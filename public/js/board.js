@@ -2,7 +2,7 @@
 import { $, $$, h, register, openModal, closeModal, onModalClose, focusSoon, invalid, showConfirm } from './dom.js';
 import { state, hooks, activeTab, findItem, findColumn, save, pushUndo } from './state.js';
 import { TAB_ICONS, COL_ICONS, SVG_ICONS } from './constants.js';
-import { safeHref, randomId, nextItemId } from './model.js';
+import { safeHref, randomId, nextItemId, isLogoImage } from './model.js';
 import { itemIcon, tabIcon, colIcon } from './icons.js';
 import { statusOf, startStatusChecks } from './status.js';
 import { toggleEditMode } from './session.js';
@@ -13,7 +13,7 @@ import { closeSearch } from './search.js';
 
 // ── Header ──
 export function logoHTML(logo) {
-  return logo.startsWith('images/') ? `<img src="${h(logo)}" alt="logo">` : h(logo);
+  return isLogoImage(logo) ? `<img src="${h(logo)}" alt="logo">` : h(logo);
 }
 function renderHeader() {
   const { data } = state;
@@ -22,7 +22,7 @@ function renderHeader() {
   $('logo-el').innerHTML = logoHTML(data.logo);
   document.title = `${data.subtitle} • ${data.title}`;
   const icon = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85' x='50%' text-anchor='middle'>${h(data.logo)}</text></svg>`;
-  document.querySelector("link[rel='icon']").href = data.logo.startsWith('images/') ? data.logo : `data:image/svg+xml,${encodeURIComponent(icon)}`;
+  document.querySelector("link[rel='icon']").href = isLogoImage(data.logo) ? data.logo : `data:image/svg+xml,${encodeURIComponent(icon)}`;
 }
 
 // ── Cards and columns ──
