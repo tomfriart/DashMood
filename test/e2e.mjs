@@ -281,6 +281,29 @@ await page.keyboard.press('Escape');
 await page.screenshot({ path: '/shots/logo.png', clip: { x: 0, y: 0, width: 600, height: 90 } });
 step('DashMood logo, favicon and static export');
 
+// Switching the public IP off hides it and stops the outside request, also after a reload.
+await page.click('[data-action="openSettings"]');
+await page.click('#settings-ip-btn');
+await page.click('#settings-modal .modal-foot-compact button');
+await settle();
+assert.equal((await saved()).showIp, false);
+assert.equal(await page.locator('#ip-chip').isVisible(), false);
+let asked = 0;
+const count = request => { if (request.url().includes('wtfismyip')) asked++; };
+page.on('request', count);
+await page.reload();
+await page.locator('a.card').first().waitFor();
+await page.waitForTimeout(800);
+assert.equal(asked, 0);
+assert.equal(await page.locator('#ip-chip').isVisible(), false);
+page.off('request', count);
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+assert.equal((await page.request.get(new URL('manifest.webmanifest', page.url()).href)).headers()['content-type'], 'application/manifest+json');
+step('public IP switch and home-screen manifest');
+
 // Screenshots of the Material 3 skin, viewing and theme dialog.
 await page.click('.gradient-btn');
 await page.click('#skin-btn-m3');

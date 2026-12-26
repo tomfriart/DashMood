@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DashMood · Dashboard</title>
 <link rel="icon" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DashMood">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -42,7 +47,7 @@
   <button class="search-toggle-btn" id="search-toggle-btn" data-action="toggleSearch" title="Toggle search (/)">🔍</button>
   <button class="gradient-btn" data-action="openGradientModal">🎨 Edit theme</button>
   <button class="export-btn" data-action="openExportModal">📦 Export / Import</button>
-  <div class="ip-chip" id="ip-chip" title="Your public IP" data-action="toggleIpDisplay">
+  <div class="ip-chip" id="ip-chip" hidden title="Your public IP" data-action="toggleIpDisplay">
     <span class="ip-dot"></span>
     <span class="ip-label">IP</span>
     <span class="ip-val" id="ip-val">…</span>
@@ -261,6 +266,7 @@
         <button id="settings-compact-btn" data-action="toggleCompactMode" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">☰ Compact cards</button>
         <button id="settings-solid-btn" data-action="toggleSolidHeader" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">▬ Solid header</button>
         <button id="settings-hidetags-btn" data-action="toggleHideTags" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">🏷 Hide tags</button>
+        <button id="settings-ip-btn" data-action="toggleShowIp" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">🌍 Public IP</button>
       </div>
     </div>
     <!-- TAGS TAB -->

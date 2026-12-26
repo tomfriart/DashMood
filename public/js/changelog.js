@@ -1,5 +1,13 @@
 export const CHANGELOG = [
  {
+  "ver": "2.4.0",
+  "date": "2026-12-26",
+  "items": [
+   "Added: setting to hide the public IP and stop asking the outside service for it",
+   "Added: can be put on a phone's home screen with the DashMood icon"
+  ]
+ },
+ {
   "ver": "2.3.0",
   "date": "2026-12-26",
   "items": [

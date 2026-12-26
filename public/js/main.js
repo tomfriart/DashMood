@@ -59,19 +59,6 @@ $('main-grid').addEventListener('touchend', event => {
 }, { passive: true });
 window.addEventListener('resize', checkNavOverflow, { passive: true });
 
-async function showPublicIP() {
-  const dot = document.querySelector('.ip-dot');
-  try {
-    const response = await fetch('https://wtfismyip.com/text');
-    $('ip-val').textContent = (await response.text()).trim();
-    dot.style.background = '#50e3a4';
-  } catch {
-    $('ip-val').textContent = '—';
-    dot.style.background = '#f06060';
-    dot.style.animation = 'none';
-  }
-}
-
 register({
   undoDelete: undo,
   toggleIpDisplay: el => { if (window.innerWidth <= 700) el.classList.toggle('ip-revealed'); },
@@ -101,6 +88,5 @@ async function init() {
   checkNavOverflow();
   $('app-loader').classList.add('hidden');
   setTimeout(() => $('app-loader').remove(), 350);
-  showPublicIP();
 }
 init();

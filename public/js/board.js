@@ -8,6 +8,7 @@ import { statusOf, startStatusChecks } from './status.js';
 import { toggleEditMode } from './session.js';
 import { openSettings } from './settings.js';
 import { applyTheme } from './theme.js';
+import { syncPublicIP } from './ip.js';
 import { openItemModal, openMoveItemModal } from './items.js';
 import { closeSearch } from './search.js';
 
@@ -20,6 +21,7 @@ function renderHeader() {
   if (document.activeElement !== $('inp-title')) $('inp-title').value = data.title;
   if (document.activeElement !== $('inp-subtitle')) $('inp-subtitle').value = data.subtitle;
   $('logo-el').innerHTML = logoHTML(data.logo);
+  syncPublicIP();
   document.title = `${data.subtitle} • ${data.title}`;
   const icon = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85' x='50%' text-anchor='middle'>${h(data.logo)}</text></svg>`;
   document.querySelector("link[rel='icon']").href = isLogoImage(data.logo) ? data.logo : `data:image/svg+xml,${encodeURIComponent(icon)}`;

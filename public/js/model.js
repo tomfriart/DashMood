@@ -1,5 +1,5 @@
 // Data model shared by the browser and the server.
-export const VERSION = '2.3.0';
+export const VERSION = '2.4.0';
 export const DEFAULT_LOGO = 'logo.svg';
 export const isLogoImage = logo => logo === DEFAULT_LOGO || logo.startsWith('images/');
 export const ACCENT_COLORS = ['#5b6af0', '#f06060', '#50e3a4', '#ffb432', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
@@ -32,7 +32,7 @@ export function localHref(localUrl) {
 export function emptyDashboard() {
   return {
     title: 'Dashboard', subtitle: 'DashMood', logo: DEFAULT_LOGO,
-    gradient: { ...DEFAULT_GRADIENT }, bgColor: DEFAULT_BG, cardBg: '', customGradient: null,
+    gradient: { ...DEFAULT_GRADIENT }, bgColor: DEFAULT_BG, cardBg: '', customGradient: null, showIp: true,
     tabs: [{ id: 'tab-1', label: 'Dashboard', icon: '🏠', colCount: 4, columns: [] }],
   };
 }
@@ -116,6 +116,7 @@ export function normalize(input) {
     compactMode: !!source.compactMode,
     solidHeader: !!source.solidHeader,
     hideTags: !!source.hideTags,
+    showIp: source.showIp !== false,
     statusInterval: Math.min(3600, Math.max(10, parseInt(source.statusInterval, 10) || 20)),
     accentPalette: palette.length ? palette : [...ACCENT_COLORS],
     uiSkin: ['win11', 'macos', 'm3'].includes(source.uiSkin) ? source.uiSkin : '',

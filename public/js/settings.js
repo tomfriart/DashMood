@@ -2,11 +2,13 @@ import { api } from './api.js';
 import { $, h, register, openModal, showConfirm } from './dom.js';
 import { state, hooks, save } from './state.js';
 import { applyTheme } from './theme.js';
+import { syncPublicIP } from './ip.js';
 
 const toggles = {
   'settings-compact-btn': ['compactMode', '☰ ', 'Compact cards'],
   'settings-solid-btn': ['solidHeader', '▬ ', 'Solid header'],
   'settings-hidetags-btn': ['hideTags', '🏷 ', 'Hide tags'],
+  'settings-ip-btn': ['showIp', '🌍 ', 'Public IP'],
 };
 function renderGeneral() {
   for (const [id, [key, glyph, text]] of Object.entries(toggles)) {
@@ -25,6 +27,7 @@ function renderGeneral() {
 function toggle(key) {
   state.data[key] = !state.data[key];
   applyTheme();
+  syncPublicIP();
   renderGeneral();
   save();
 }
@@ -100,6 +103,7 @@ register({
   toggleCompactMode: () => toggle('compactMode'),
   toggleSolidHeader: () => toggle('solidHeader'),
   toggleHideTags: () => toggle('hideTags'),
+  toggleShowIp: () => toggle('showIp'),
   setStatusInterval: el => { state.data.statusInterval = Number(el.value) || 20; save(); hooks.render(); },
   renameTag: el => renameTag(el.dataset.arg, el.parentElement.querySelector('input')),
   renameTagKey: (el, event) => {

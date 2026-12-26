@@ -727,6 +727,7 @@ body.palette-unraid{--surface:#232222;--surface2:#2e2d2d;--border:#3d3b3b;--card
 body.palette-unraid .btn-primary:hover{background:#f15a2c}
 
 /* ── DashMood additions ── */
+.ip-chip[hidden]{display:none!important}
 [data-hov]:hover{filter:brightness(1.35)}
 #import-ta:focus{border-color:var(--accent)!important}
 .pw-hint code{background:var(--surface2);padding:1px 5px;border-radius:3px;font-size:10px}

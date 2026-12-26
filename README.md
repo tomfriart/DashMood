@@ -28,6 +28,9 @@ All services and addresses shown are made up.
 - Themes, gradient presets (including Unraid) and Windows 11, macOS and Material 3 Expressive skins
 - Image uploads for item icons and the logo
 - JSON export and import, and a standalone read-only HTML export
+- The public IP in the header can be switched off (**Settings → Public IP**)
+- Add it to a phone's home screen: **Add to Home Screen** in Safari, or the browser menu on Android
+  (Android installs it as a full app only over HTTPS; over plain HTTP you get a shortcut)
 - Password-protected editing with undo
 
 No database and no npm dependencies: one Node.js process and a data folder.
