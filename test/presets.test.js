@@ -9,7 +9,7 @@ const indigo = GRADIENT_PRESETS.find(p => p.name === 'Indigo');
 test('Unraid is a classic preset with its own background and cards', () => {
   assert.equal(unraid.group, undefined);
   assert.deepEqual(presetPatch(unraid, '', GRADIENT_PRESETS), {
-    gradient: { from: '#c02222', mid: '#cd4d25', to: '#d97728' }, bgColor: '#1c1b1b', cardBg: '#262626',
+    gradient: { from: '#c02222', mid: '#cd4d25', to: '#d97728' }, bgColor: '#191818', cardBg: '#262626',
   });
 });
 test('leaving Unraid restores default cards but keeps a hand-picked colour', () => {
@@ -22,4 +22,11 @@ test('a saved 2.2.0 Unraid banner moves to the darker one', () => {
   assert.deepEqual(normalize({ gradient: old }).gradient, presetPatch(unraid, '', GRADIENT_PRESETS).gradient);
   const other = { ...old, to: '#000000' };
   assert.deepEqual(normalize({ gradient: other }).gradient, other);
+});
+test('a saved Unraid background moves to the darker one', () => {
+  const darker = presetPatch(unraid, '', GRADIENT_PRESETS);
+  assert.equal(normalize({ gradient: darker.gradient, bgColor: '#1c1b1b' }).bgColor, '#191818');
+  assert.equal(normalize({ gradient: { from: '#e22828', mid: '#f15a2c', to: '#ff8c2f' }, bgColor: '#1c1b1b' }).bgColor, '#191818');
+  assert.equal(normalize({ gradient: darker.gradient, bgColor: '#000000' }).bgColor, '#000000');
+  assert.equal(normalize({ bgColor: '#1c1b1b' }).bgColor, '#1c1b1b');
 });

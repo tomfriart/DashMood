@@ -102,7 +102,7 @@ export const GRADIENT_PRESETS = [
   "from": "#c02222",
   "mid": "#cd4d25",
   "to": "#d97728",
-  "bg": "#1c1b1b",
+  "bg": "#191818",
   "card": "#262626"
  },
  {

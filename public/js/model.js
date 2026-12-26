@@ -1,5 +1,5 @@
 // Data model shared by the browser and the server.
-export const VERSION = '2.2.1';
+export const VERSION = '2.2.2';
 export const ACCENT_COLORS = ['#5b6af0', '#f06060', '#50e3a4', '#ffb432', '#f472b6', '#38bdf8', '#a78bfa', '#fb923c', '#34d399'];
 export const DEFAULT_GRADIENT = { from: '#2d35a0', mid: '#3d47cc', to: '#5b6af0' };
 export const DEFAULT_BG = '#0f1117';
@@ -45,10 +45,11 @@ export function nextItemId(data) {
   return max + 1;
 }
 
-// The Unraid preset of 2.2.0 was too bright; saved copies of it follow the preset.
-function unraidBanner(g) {
-  const old = g.from === '#e22828' && g.mid === '#f15a2c' && g.to === '#ff8c2f';
-  return old ? { from: '#c02222', mid: '#cd4d25', to: '#d97728' } : g;
+// Earlier Unraid presets were lighter; saved copies of them follow the preset.
+function darkerUnraid(g, bg) {
+  const is = (from, mid, to) => g.from === from && g.mid === mid && g.to === to;
+  if (!is('#e22828', '#f15a2c', '#ff8c2f') && !is('#c02222', '#cd4d25', '#d97728')) return { gradient: g, bgColor: bg };
+  return { gradient: { from: '#c02222', mid: '#cd4d25', to: '#d97728' }, bgColor: bg === '#1c1b1b' ? '#191818' : bg };
 }
 
 // Returns a clean copy. Unknown fields are kept so newer exports survive a round trip.
@@ -105,7 +106,7 @@ export function normalize(input) {
     title: str(source.title) || base.title,
     subtitle: str(source.subtitle) || base.subtitle,
     logo: str(source.logo) || base.logo,
-    gradient: unraidBanner(gradient(source.gradient, DEFAULT_GRADIENT)),
+    gradient: gradient(source.gradient, DEFAULT_GRADIENT),
     customGradient: isObject(source.customGradient) ? gradient(source.customGradient, DEFAULT_GRADIENT) : null,
     bgColor: color(source.bgColor, DEFAULT_BG),
     cardBg: color(source.cardBg, ''),
@@ -117,6 +118,7 @@ export function normalize(input) {
     uiSkin: ['win11', 'macos', 'm3'].includes(source.uiSkin) ? source.uiSkin : '',
     tabs,
   };
+  Object.assign(data, darkerUnraid(data.gradient, data.bgColor));
   delete data.password;
   delete data.activeTab;
   return data;

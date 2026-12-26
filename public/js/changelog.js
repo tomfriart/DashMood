@@ -1,5 +1,12 @@
 export const CHANGELOG = [
  {
+  "ver": "2.2.2",
+  "date": "2026-12-26",
+  "items": [
+   "Changed: the Unraid background is 10% darker so items stand out more"
+  ]
+ },
+ {
   "ver": "2.2.1",
   "date": "2026-12-26",
   "items": [
