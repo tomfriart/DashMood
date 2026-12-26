@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DashMood · Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app-loader">
+  <div class="loader-spinner"></div>
+  <span class="loader-label">Loading…</span>
+</div>
+
+<div id="app-shell" style="display:none">
+<header>
+  <div class="logo-wrap">
+    <div class="logo" id="logo-el" data-action="openLogoModal">🤖</div>
+    <div class="logo-hint">click to edit</div>
+  </div>
+  <div class="header-title">
+    <input class="inp-subtitle" id="inp-subtitle" value="DashMood" data-input="onSubtitleInput" readonly>
+    <input class="inp-title" id="inp-title" value="Dashboard" data-input="onTitleInput" readonly>
+  </div>
+
+  <div class="header-search-wrap" id="header-search-wrap">
+    <span class="header-search-icon">🔍</span>
+    <input class="header-search-inp" id="search-inp" type="text" placeholder="Search… (press /)" autocomplete="off" data-input="onSearch">
+    <button class="header-search-clear" id="search-clear" data-action="clearSearch">✕</button>
+    <div class="header-search-scope hidden" id="search-scope-row">
+      <button class="hs-scope-btn on" id="scope-name" data-action="toggleScope" data-arg="name">Name</button>
+      <button class="hs-scope-btn on" id="scope-desc" data-action="toggleScope" data-arg="desc">Desc</button>
+      <button class="hs-scope-btn on" id="scope-tags" data-action="toggleScope" data-arg="tags">Tags</button>
+    </div>
+  </div>
+  <span class="search-count-badge" id="search-count"></span>
+
+  <button class="search-toggle-btn" id="search-toggle-btn" data-action="toggleSearch" title="Toggle search (/)">🔍</button>
+  <button class="gradient-btn" data-action="openGradientModal">🎨 Edit theme</button>
+  <button class="export-btn" data-action="openExportModal">📦 Export / Import</button>
+  <div class="ip-chip" id="ip-chip" title="Your public IP" data-action="toggleIpDisplay">
+    <span class="ip-dot"></span>
+    <span class="ip-label">IP</span>
+    <span class="ip-val" id="ip-val">…</span>
+  </div>
+  <span class="version-badge" id="version-badge" data-action="openChangelog" title="View changelog">v2.0.0</span>
+</header>
+
+<div class="edit-banner">
+  <span>⚙ Edit mode active — drag to reorder · click names to rename</span>
+  <span id="default-pw-warning" hidden>⚠ Default password in use — change it in ⚙ Settings</span>
+  <span class="status-legend">
+    <span class="status-legend-dot sl-up"></span>Up
+    <span class="status-legend-dot sl-down"></span>Down
+    <span class="status-legend-dot sl-check"></span>Checking
+  </span>
+</div>
+
+<div class="nav-wrap" id="nav-wrap">
+  <button class="nav-scroll-btn left" data-action="navScroll" data-arg="-1" title="Scroll left">‹</button>
+  <nav id="main-nav"></nav>
+  <button class="nav-scroll-btn right" data-action="navScroll" data-arg="1" title="Scroll right">›</button>
+</div>
+<main id="main-grid"></main>
+
+<!-- GLOBAL NOTES POPUP -->
+<div id="global-notes-popup">
+  <div class="notes-popup-header">
+    <span class="notes-popup-label" id="gnp-label">📝 Note — <span id="gnp-item-name"></span></span>
+    <button class="notes-popup-close" data-action="closeGlobalNote">✕</button>
+  </div>
+  <textarea id="global-notes-ta" placeholder="No note yet."></textarea>
+</div>
+
+<!-- MOBILE NOTE MODAL -->
+<div class="overlay" id="mobile-note-modal">
+  <div class="mobile-note-inner">
+    <div class="mobile-note-header">
+      <span id="mnp-title" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.8px;color:var(--accent2);text-transform:uppercase">📝 Note — <span id="mnp-item-name"></span></span>
+      <button data-action="closeMobileNote" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px;line-height:1">✕</button>
+    </div>
+    <textarea id="mobile-note-ta" placeholder="No note yet."
+      style="flex:1;background:var(--surface);border:none;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;padding:14px 16px;outline:none;resize:none;min-height:200px;line-height:1.6"></textarea>
+    <div class="mobile-note-footer">
+      <button data-action="closeMobileNote" class="btn btn-secondary" style="flex:1">Close</button>
+      <button data-action="saveMobileNote" class="btn btn-primary" style="flex:2;display:none" id="mnp-save-btn">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="overlay" id="item-modal">
+  <div class="modal">
+    <div class="modal-title" id="item-modal-title">➕ Add Item</div>
+    <div class="modal-body">
+    <label>Name</label><input type="text" id="inp-name" placeholder="e.g. Nextcloud">
+    <label>Description</label><input type="text" id="inp-desc" placeholder="e.g. File manager">
+    <label>URL / Link</label>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="inp-url" placeholder="https://..." style="flex:1">
+      <button data-action="autoFavicon" title="Fetch favicon from URL" style="background:rgba(91,106,240,.15);border:1px solid rgba(91,106,240,.3);border-radius:7px;color:var(--accent2);padding:0 12px;cursor:pointer;font-size:12px;white-space:nowrap;transition:background .2s" data-hov>🪄 Favicon</button>
+    </div>
+    <label for="inp-local-url">Local URL <span style="font-weight:300;font-size:10px;letter-spacing:0;text-transform:none;color:var(--muted)">(optional · ip:port, offered on right-click)</span></label>
+    <input type="text" id="inp-local-url" placeholder="192.168.1.10:8080">
+    <label>Icon (emoji or image URL)</label>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="inp-icon" placeholder="🌐 or https://..." data-input="updateIconPreview" style="flex:1">
+      <button data-action="openImageBrowser" title="Pick from images folder" style="background:rgba(80,227,164,.1);border:1px solid rgba(80,227,164,.25);border-radius:7px;color:#50e3a4;padding:0 12px;cursor:pointer;font-size:12px;white-space:nowrap;transition:background .2s" data-hov>📁 Browse</button>
+    </div>
+    <div id="image-browser" style="display:none;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;max-height:280px;overflow-y:auto">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <span>IMAGES DIRECTORY</span>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:11px;color:var(--accent2);font-family:inherit;font-weight:400">
+          <span>⬆ Upload</span>
+          <input type="file" id="img-upload-input" accept="image/*" style="display:none" data-change="onImageFileSelected">
+        </label>
+      </div>
+      <div id="img-upload-row" style="display:none;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px;gap:6px;flex-direction:column">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Filename before upload:</div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="img-upload-name" placeholder="filename.png" style="flex:1;font-size:12px;padding:5px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+          <button data-action="doUploadImage" style="background:rgba(80,227,164,.15);border:1px solid rgba(80,227,164,.3);border-radius:6px;color:#50e3a4;padding:0 12px;cursor:pointer;font-size:12px;white-space:nowrap" data-hov>Upload</button>
+          <button data-action="cancelUpload" style="background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:0 10px;cursor:pointer;font-size:12px">✕</button>
+        </div>
+        <div id="img-upload-status" style="font-size:11px;color:var(--muted);display:none"></div>
+      </div>
+      <div id="image-browser-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px"></div>
+      <div id="image-browser-msg" style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;display:none"></div>
+    </div>
+    <div class="icon-row" id="quick-icons"></div>
+    <div class="icon-preview" id="icon-preview">🌐</div>
+    <label>Tags <span style="font-weight:300;font-size:10px;letter-spacing:0;text-transform:none;color:var(--muted)">(Enter or comma to add)</span></label>
+    <div class="tag-input-wrap" id="tag-input-wrap" data-action="focusTagInput">
+      <input class="tag-raw" id="tag-raw" placeholder="e.g. media, infra…" data-key="onTagKey" data-input="onTagType">
+    </div>
+    <label>Accent color</label>
+    <div class="accent-swatches" id="accent-swatches"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px">
+      <input type="checkbox" id="inp-status" style="width:auto;accent-color:var(--accent)">
+      Enable status indicator (ping check)
+    </label>
+    <label style="margin-top:14px">Note <span style="font-weight:300;font-size:10px;letter-spacing:0;text-transform:none;color:var(--muted)">(optional · supports **bold**, *italic*, `code`, [links](url))</span></label>
+    <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .2s" id="note-editor-wrap">
+      <div style="display:flex;border-bottom:1px solid var(--border)">
+        <button id="note-tab-write" data-action="switchNoteTab" data-arg="write" style="flex:1;padding:6px 0;background:var(--surface);border:none;border-right:1px solid var(--border);color:var(--accent2);cursor:pointer;font-size:11px;font-family:'IBM Plex Mono',monospace;transition:background .15s">Edit</button>
+        <button id="note-tab-preview" data-action="switchNoteTab" data-arg="preview" style="flex:1;padding:6px 0;background:var(--surface2);border:none;color:var(--muted);cursor:pointer;font-size:11px;font-family:'IBM Plex Mono',monospace;transition:background .15s">Preview</button>
+      </div>
+      <textarea id="inp-note" placeholder="Add a note… **bold**, *italic*, `code`, [link](url)" style="width:100%;background:var(--bg);border:none;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:9px 11px;outline:none;resize:vertical;min-height:72px;line-height:1.5;display:block" data-input="liveNotePreview"></textarea>
+      <div id="note-preview-pane" style="display:none;min-height:72px;padding:9px 11px;font-size:13px;line-height:1.6;color:var(--text);word-break:break-word"></div>
+    </div>
+    </div><!-- /.modal-body -->
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeItemModal">Cancel</button>
+      <button class="btn btn-primary" id="item-save-btn" data-action="saveItem">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLUMN MODAL -->
+<div class="overlay" id="col-modal">
+  <div class="modal">
+    <div class="modal-title">＋ Add Column</div>
+    <label>Column Name</label><input type="text" id="inp-col-name" placeholder="e.g. Monitoring">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeColModal">Cancel</button>
+      <button class="btn btn-primary" data-action="addColumn">Add Column</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB MODAL -->
+<div class="overlay" id="tab-modal">
+  <div class="modal">
+    <div class="modal-title">＋ Add Tab</div>
+    <label>Tab Name</label><input type="text" id="inp-tab-name" placeholder="e.g. Home lab">
+    <label>Tab Icon</label>
+    <div class="emoji-grid" id="new-tab-icon-grid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeTabModal">Cancel</button>
+      <button class="btn btn-primary" data-action="addTab">Add Tab</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB ICON PICKER MODAL -->
+<div class="overlay" id="tab-icon-modal">
+  <div class="modal modal-flex" style="width:460px;max-height:min(580px,90vh)">
+    <div class="modal-head"><div class="modal-title">🏷 Tab Icon</div></div>
+    <div class="modal-body-scroll">
+      <label>Custom emoji</label>
+      <input type="text" id="inp-tab-icon-custom" placeholder="e.g. 🔥" maxlength="4" data-input="updateTabIconPreview">
+      <div style="margin-top:8px;font-size:28px;min-height:36px;display:flex;align-items:center;gap:8px" id="tab-icon-preview-el">🏠</div>
+      <label style="margin-top:10px">Emoji</label>
+      <div class="emoji-grid" id="tab-icon-grid"></div>
+      <label style="margin-top:14px">SVG Icons</label>
+      <div id="tab-svg-icon-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px"></div>
+    </div>
+    <div class="modal-actions modal-foot">
+      <button class="btn btn-secondary" data-action="closeTabIconModal">Cancel</button>
+      <button class="btn btn-primary" data-action="saveTabIcon">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLUMN ICON MODAL -->
+<div class="overlay" id="col-icon-modal">
+  <div class="modal modal-flex" style="width:400px;max-height:min(520px,90vh)">
+    <div class="modal-head"><div class="modal-title">🏷 Column Icon</div></div>
+    <div class="modal-body-scroll">
+      <label>Custom emoji or symbol</label>
+      <input type="text" id="inp-col-icon-custom" placeholder="e.g. ★ or 🔧" maxlength="4" data-input="updateColIconPreview">
+      <div style="margin-top:8px;font-size:28px;min-height:36px;display:flex;align-items:center;gap:8px" id="col-icon-preview-el">≡</div>
+      <label style="margin-top:10px">Emoji &amp; Symbols</label>
+      <div class="emoji-grid" id="col-icon-grid"></div>
+      <label style="margin-top:14px">SVG Icons</label>
+      <div id="col-svg-icon-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px"></div>
+    </div>
+    <div class="modal-actions modal-foot">
+      <button class="btn btn-secondary" data-action="closeColIconModal">Cancel</button>
+      <button class="btn btn-primary" data-action="saveColIcon">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="undo-toast">
+  <span id="undo-toast-msg">Deleted</span>
+  <button data-action="undoDelete">↩ Undo</button>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settings-modal">
+  <div class="modal modal-flex" style="width:500px;max-height:min(640px,90vh)">
+    <div class="modal-head">
+      <div class="modal-title">⚙ Settings</div>
+      <div style="display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--border);padding-bottom:0">
+        <button class="settings-tab-btn active" id="stab-general" data-action="switchSettingsTab" data-arg="general">General</button>
+        <button class="settings-tab-btn" id="stab-tags" data-action="switchSettingsTab" data-arg="tags">🏷 Tags</button>
+        <button class="settings-tab-btn" id="stab-password" data-action="switchSettingsTab" data-arg="password">🔑 Password</button>
+      </div>
+    </div>
+    <!-- GENERAL TAB -->
+    <div id="settings-pane-general" class="modal-tab-pane">
+      <label style="margin-top:4px">Status check interval</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <select id="settings-interval-sel" data-change="setStatusInterval" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;padding:6px 10px;outline:none;cursor:pointer">
+          <option value="10">10 seconds</option>
+          <option value="20">20 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+        </select>
+        <span style="font-size:12px;color:var(--muted)">How often to ping status-checked items</span>
+      </div>
+      <label style="margin-top:18px">Display</label>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button id="settings-compact-btn" data-action="toggleCompactMode" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">☰ Compact cards</button>
+        <button id="settings-solid-btn" data-action="toggleSolidHeader" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">▬ Solid header</button>
+        <button id="settings-hidetags-btn" data-action="toggleHideTags" style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;text-align:left;transition:all .2s">🏷 Hide tags</button>
+      </div>
+    </div>
+    <!-- TAGS TAB -->
+    <div id="settings-pane-tags" class="modal-tab-pane" style="display:none">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5">All tags across all items. Rename or delete a tag to update every item that uses it.</p>
+      <div id="settings-tag-list" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:var(--border) transparent"></div>
+      <div id="settings-tag-empty" style="display:none;font-size:12px;color:var(--muted);text-align:center;padding:24px 0">No tags yet — add tags to items to see them here.</div>
+    </div>
+    <!-- PASSWORD TAB -->
+    <div id="settings-pane-password" class="modal-tab-pane" style="display:none">
+      <label style="margin-top:4px">Current password</label>
+      <div class="pw-input-wrap">
+        <input type="password" id="settings-pw-cur" placeholder="Current password" autocomplete="current-password">
+        <button class="pw-toggle" data-action="togglePwVisibility" data-arg="settings-pw-cur" tabindex="-1">👁</button>
+      </div>
+      <label>New password</label>
+      <div class="pw-input-wrap">
+        <input type="password" id="settings-pw-new" placeholder="New password" autocomplete="new-password">
+        <button class="pw-toggle" data-action="togglePwVisibility" data-arg="settings-pw-new" tabindex="-1">👁</button>
+      </div>
+      <label>Confirm new password</label>
+      <div class="pw-input-wrap">
+        <input type="password" id="settings-pw-confirm" placeholder="Confirm new password" autocomplete="new-password">
+        <button class="pw-toggle" data-action="togglePwVisibility" data-arg="settings-pw-confirm" tabindex="-1">👁</button>
+      </div>
+      <div class="pw-error" id="settings-pw-error"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" data-action="submitSettingsPw" style="width:100%">Change Password</button>
+      </div>
+    </div>
+    <div class="modal-foot-compact">
+      <button class="btn btn-secondary" style="width:100%" data-action="closeModal" data-arg="settings-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="confirm-modal">
+  <div class="modal" style="width:360px">
+    <div class="modal-title" id="confirm-title">Confirm</div>
+    <p id="confirm-msg" style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:4px"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="confirmCancel">Cancel</button>
+      <button class="btn" id="confirm-ok-btn" style="background:rgba(240,96,96,.18);color:var(--danger);border:1px solid rgba(240,96,96,.3)" data-action="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGO MODAL -->
+<div class="overlay" id="logo-modal">
+  <div class="modal">
+    <div class="modal-title">🎨 Logo</div>
+    <div id="logo-selection-preview" style="display:none;margin-bottom:10px;background:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:10px">
+      <div id="logo-sel-thumb" style="width:38px;height:38px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--surface2);display:flex;align-items:center;justify-content:center"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace">Selected image</div>
+        <div id="logo-sel-name" style="font-size:12px;color:var(--accent2);font-family:'IBM Plex Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+      </div>
+      <button data-action="clearLogoImageSelection" title="Clear image selection" style="background:rgba(240,96,96,.15);border:1px solid rgba(240,96,96,.25);border-radius:5px;color:var(--danger);cursor:pointer;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">✕</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button data-action="openLogoBrowser" title="Pick from images folder" style="background:rgba(80,227,164,.1);border:1px solid rgba(80,227,164,.25);border-radius:7px;color:#50e3a4;padding:0 12px;height:32px;cursor:pointer;font-size:12px;white-space:nowrap;transition:background .2s" data-hov>📁 Browse images</button>
+    </div>
+    <div id="logo-image-browser" style="display:none;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;max-height:220px;overflow-y:auto">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <span>IMAGES DIRECTORY</span>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:11px;color:var(--accent2);font-family:inherit;font-weight:400">
+          <span>⬆ Upload</span>
+          <input type="file" id="logo-upload-input" accept="image/*" style="display:none" data-change="onLogoFileSelected">
+        </label>
+      </div>
+      <div id="logo-upload-row" style="display:none;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px;gap:6px;flex-direction:column">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Filename before upload:</div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="logo-upload-name" placeholder="filename.png" style="flex:1;font-size:12px;padding:5px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+          <button data-action="doLogoUpload" style="background:rgba(80,227,164,.15);border:1px solid rgba(80,227,164,.3);border-radius:6px;color:#50e3a4;padding:0 12px;cursor:pointer;font-size:12px;white-space:nowrap" data-hov>Upload</button>
+          <button data-action="cancelLogoUpload" style="background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:0 10px;cursor:pointer;font-size:12px">✕</button>
+        </div>
+        <div id="logo-upload-status" style="font-size:11px;color:var(--muted);display:none"></div>
+      </div>
+      <div id="logo-browser-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px"></div>
+      <div id="logo-browser-msg" style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;display:none"></div>
+    </div>
+    <label style="margin-top:10px">Pick an emoji</label>
+    <div class="emoji-grid" id="logo-emoji-grid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeLogoModal">Cancel</button>
+      <button class="btn btn-primary" data-action="saveLogo">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOVE COLUMN MODAL -->
+<div class="overlay" id="move-col-modal">
+  <div class="modal">
+    <div class="modal-title">↗ Move Column to Tab</div>
+    <label>Destination Tab</label>
+    <select id="move-col-tab-sel"></select>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeMoveColModal">Cancel</button>
+      <button class="btn btn-primary" data-action="confirmMoveColumn">Move</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOVE ITEM MODAL -->
+<div class="overlay" id="move-item-modal">
+  <div class="modal">
+    <div class="modal-title">↗ Move Item</div>
+    <label>Destination Tab</label>
+    <select id="move-item-tab-sel" data-change="populateMoveItemCols"></select>
+    <label>Destination Column</label>
+    <select id="move-item-col-sel"></select>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeMoveItemModal">Cancel</button>
+      <button class="btn btn-primary" data-action="confirmMoveItem">Move</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB SETTINGS MODAL -->
+<div class="overlay" id="tab-settings-modal">
+  <div class="modal" style="width:360px">
+    <div class="modal-title">⚙ Tab Settings</div>
+    <label>Number of columns</label>
+    <div style="display:flex;gap:6px;margin-top:8px" id="col-count-row"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closeTabSettings">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRADIENT MODAL -->
+<div class="overlay" id="gradient-modal">
+  <div class="modal modal-flex" style="width:500px;max-height:min(700px,90vh)">
+    <div class="modal-head">
+      <div class="modal-title">🎨 Theme Gradient</div>
+    </div>
+    <div class="modal-body-scroll" style="padding:0 26px 4px">
+    <div class="gradient-preview" id="grad-preview"></div>
+    <div class="color-row">
+      <div>
+        <label style="margin-top:0">From</label>
+        <div class="color-swatch" id="swatch-from">
+          <div class="color-swatch-bg" id="swatch-from-bg"></div>
+          <input type="color" id="col-from" data-input="liveGradient">
+        </div>
+      </div>
+      <div>
+        <label style="margin-top:0">Mid</label>
+        <div class="color-swatch" id="swatch-mid">
+          <div class="color-swatch-bg" id="swatch-mid-bg"></div>
+          <input type="color" id="col-mid" data-input="liveGradient">
+        </div>
+      </div>
+      <div>
+        <label style="margin-top:0">To</label>
+        <div class="color-swatch" id="swatch-to">
+          <div class="color-swatch-bg" id="swatch-to-bg"></div>
+          <input type="color" id="col-to" data-input="liveGradient">
+        </div>
+      </div>
+    </div>
+
+    <label style="margin-top:16px">Background color</label>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+      <div class="color-swatch" style="flex:0 0 60px">
+        <div class="color-swatch-bg" id="swatch-bg-bg"></div>
+        <input type="color" id="col-bg" data-input="liveBg">
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Page &amp; column background</span>
+      <button data-action="resetBg" style="margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:11px;padding:4px 9px;cursor:pointer">Reset</button>
+    </div>
+
+    <label style="margin-top:14px">Item card background</label>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+      <div class="color-swatch" style="flex:0 0 60px">
+        <div class="color-swatch-bg" id="card-bg-swatch"></div>
+        <input type="color" id="card-bg-input" data-input="liveCardBg">
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Background of each card/item</span>
+      <button data-action="resetCardBg" style="margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:11px;padding:4px 9px;cursor:pointer">Reset</button>
+    </div>
+
+    <label style="margin-top:16px">Presets</label>
+    <div id="preset-grid" style="margin-top:8px"></div>
+
+    <label style="margin-top:16px">UI skin</label>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
+      <button id="skin-btn-default" data-action="setSkin" data-arg="" style="padding:10px 6px;border-radius:9px;border:2px solid var(--border);background:#1a1d27;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px">
+        <div style="display:flex;gap:3px;margin-bottom:2px">
+          <div style="width:28px;height:16px;border-radius:3px;background:linear-gradient(135deg,#2d35a0,#5b6af0)"></div>
+          <div style="width:12px;height:16px;border-radius:3px;background:#1a1d27;border:1px solid #2e3248"></div>
+        </div>
+        <span style="font-size:11px;color:#7b7f99;font-family:'IBM Plex Mono',monospace">Default</span>
+      </button>
+      <button id="skin-btn-win11" data-action="setSkin" data-arg="win11" style="padding:10px 6px;border-radius:9px;border:2px solid var(--border);background:#1f1f1f;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px">
+        <div style="display:flex;gap:3px;margin-bottom:2px">
+          <div style="width:28px;height:16px;border-radius:2px;background:#1f1f1f;border:1px solid #383838"></div>
+          <div style="width:12px;height:16px;border-radius:2px;background:#1f1f1f;border:1px solid #383838;position:relative;overflow:hidden"><div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:#0078d4"></div></div>
+        </div>
+        <span style="font-size:11px;color:#9d9d9d;font-family:'Segoe UI',sans-serif">Windows 11</span>
+      </button>
+      <button id="skin-btn-macos" data-action="setSkin" data-arg="macos" style="padding:10px 6px;border-radius:9px;border:2px solid var(--border);background:#2a2a2a;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px">
+        <div style="display:flex;gap:3px;margin-bottom:2px">
+          <div style="width:28px;height:16px;border-radius:5px;background:rgba(50,50,50,.7);border:1px solid rgba(255,255,255,.1)"></div>
+          <div style="width:12px;height:16px;border-radius:5px;background:rgba(50,50,50,.7);border:1px solid rgba(255,255,255,.1)"></div>
+        </div>
+        <span style="font-size:11px;color:#86868b;font-family:-apple-system,sans-serif">macOS</span>
+      </button>
+    </div>
+
+    <label style="margin-top:16px">Item accent palette <span style="font-weight:300;font-size:10px;letter-spacing:0;text-transform:none;color:var(--muted)">— colors shown in item editor's accent picker</span></label>
+    <div id="accent-palette-editor" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+      <input type="color" id="accent-palette-new-color" value="#5b6af0" style="width:34px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;padding:2px">
+      <button data-action="addAccentPaletteColor" style="background:rgba(91,106,240,.2);border:1px solid rgba(91,106,240,.3);border-radius:6px;color:var(--accent2);padding:5px 12px;cursor:pointer;font-size:12px">+ Add color</button>
+      <button data-action="resetAccentPalette" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:5px 10px;cursor:pointer;font-size:12px">Reset defaults</button>
+    </div>
+
+    </div><!-- end scroll area -->
+    <div class="modal-actions modal-foot">
+      <button class="btn btn-secondary" data-action="closeGradientModal">Cancel</button>
+      <button class="btn" style="background:rgba(80,227,164,.2);color:#50e3a4;border:1px solid rgba(80,227,164,.3);flex:0.8" data-action="saveCustomPreset">💾 Save as custom</button>
+      <button class="btn btn-primary" data-action="applyGradient">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD UNLOCK MODAL -->
+<div class="overlay" id="pw-unlock-modal">
+  <div class="modal" style="width:380px">
+    <div class="modal-title">🔒 Enter Password</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px">Password required to enter edit mode.</p>
+    <label>Password</label>
+    <div class="pw-input-wrap">
+      <input type="password" id="pw-unlock-inp" placeholder="Enter password" autocomplete="current-password" data-key="onPwUnlockKey">
+      <button class="pw-toggle" data-action="togglePwVisibility" data-arg="pw-unlock-inp" tabindex="-1">👁</button>
+    </div>
+    <div class="pw-error" id="pw-unlock-error" role="alert"></div>
+    <div class="pw-hint">A new install uses <code>changeme</code></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-action="closePwUnlockModal">Cancel</button>
+      <button class="btn btn-primary" data-action="submitPwUnlock">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGELOG MODAL -->
+<div class="overlay" id="changelog-modal">
+  <div class="modal" style="width:520px;max-height:80vh;overflow-y:auto">
+    <div class="modal-title">📋 Version History</div>
+    <div id="changelog-body"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn btn-secondary" data-action="closeModal" data-arg="changelog-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT / IMPORT MODAL -->
+<div class="overlay" id="export-modal">
+  <div class="modal" style="width:540px">
+    <div class="modal-title">📦 Export / Import</div>
+    <div style="display:flex;gap:10px;margin-bottom:4px">
+      <button class="ep-tab-btn active" id="ep-tab-export" data-action="showExportPanel">⬆ Export</button>
+      <button class="ep-tab-btn" id="ep-tab-import" data-action="showImportPanel">⬇ Import</button>
+      <button class="ep-tab-btn" id="ep-tab-static" data-action="showStaticPanel">🌐 Static</button>
+    </div>
+
+    <div id="export-panel">
+      <div style="margin-top:14px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:8px">Include tabs</div>
+        <div id="export-tab-checks" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button data-action="exportSelectAll" data-arg="true" style="background:none;border:none;color:var(--accent2);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;padding:0">select all</button>
+          <span style="color:var(--border)">|</span>
+          <button data-action="exportSelectAll" data-arg="false" style="background:none;border:none;color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;padding:0">none</button>
+        </div>
+      </div>
+      <div id="export-preview" style="margin-top:12px">
+        <textarea id="export-ta" readonly style="width:100%;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px;outline:none;resize:none;margin-top:6px"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button data-action="copyExport" style="flex:1;padding:9px;background:rgba(91,106,240,.15);border:1px solid rgba(91,106,240,.3);border-radius:7px;color:var(--accent2);cursor:pointer;font-size:12px;font-family:'IBM Plex Sans',sans-serif;transition:all .2s" data-hov id="copy-export-btn">📋 Copy</button>
+          <button data-action="downloadExport" style="flex:2;padding:9px;background:rgba(80,227,164,.15);border:1px solid rgba(80,227,164,.3);border-radius:7px;color:#50e3a4;cursor:pointer;font-size:12px;font-family:'IBM Plex Sans',sans-serif;font-weight:600;transition:all .2s" data-hov>⬇ Download .json</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="import-panel" style="display:none">
+      <label style="margin-top:14px">Paste JSON or drop a .json file</label>
+      <textarea id="import-ta" placeholder='{"tabs":[...]} or full export JSON' style="width:100%;height:140px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px;outline:none;resize:none;margin-top:6px;transition:border-color .2s"></textarea>
+      <div style="margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:8px">Import mode</div>
+        <div style="display:flex;gap:6px">
+          <label style="flex:1;display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;transition:border-color .15s" id="import-mode-merge-lbl">
+            <input type="radio" name="import-mode" value="merge" checked data-change="updateImportModeUI" style="accent-color:var(--accent)">
+            <div><div style="font-weight:600;color:var(--text)">Merge</div><div style="font-size:10px;color:var(--muted)">Add/replace matching tabs</div></div>
+          </label>
+          <label style="flex:1;display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;transition:border-color .15s" id="import-mode-replace-lbl">
+            <input type="radio" name="import-mode" value="replace" data-change="updateImportModeUI" style="accent-color:var(--accent)">
+            <div><div style="font-weight:600;color:var(--text)">Replace all</div><div style="font-size:10px;color:var(--muted)">Overwrites everything</div></div>
+          </label>
+        </div>
+        <div id="import-replace-warn" style="display:none;margin-top:8px;font-size:11px;color:#f59e0b;font-family:'IBM Plex Mono',monospace">⚠ A backup will be downloaded automatically before replacing.</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button data-action="pickImportFile" style="flex:1;padding:9px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;font-family:'IBM Plex Sans',sans-serif">📂 Open file…</button>
+        <input type="file" id="import-file-inp" accept=".json" style="display:none" data-change="loadImportFile">
+        <button data-action="doImport" style="flex:2;padding:9px;background:rgba(91,106,240,.2);border:1px solid var(--accent);border-radius:7px;color:var(--accent2);cursor:pointer;font-size:12px;font-family:'IBM Plex Sans',sans-serif;font-weight:600">⬇ Import data</button>
+      </div>
+      <div id="import-msg" style="margin-top:8px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)"></div>
+    </div>
+
+    <div id="static-panel" style="display:none">
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6">Generates a standalone <code style="font-family:'IBM Plex Mono',monospace;background:var(--surface2);padding:1px 5px;border-radius:4px">.html</code> file — no server, no edit features. Just a read-only snapshot you can open in any browser or host anywhere.</p>
+      <div style="margin-top:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);line-height:1.7">
+        <div>✓ Theme, colours and fonts included</div>
+        <div>✓ Images from <code style="color:var(--accent2)">images/</code> embedded as base64</div>
+        <div>✓ Search, collapsible columns, right-click for the local URL</div>
+        <div>✗ No edit mode, no password, no drag-and-drop</div>
+        <div>✗ No notes, no status ping</div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:8px">Include tabs</div>
+        <div id="static-tab-checks" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button data-action="staticSelectAll" data-arg="true" style="background:none;border:none;color:var(--accent2);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;padding:0">select all</button>
+          <span style="color:var(--border)">|</span>
+          <button data-action="staticSelectAll" data-arg="false" style="background:none;border:none;color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;padding:0">none</button>
+        </div>
+      </div>
+      <div id="static-img-status" style="margin-top:10px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted);display:none"></div>
+      <button data-action="downloadStaticExport" id="static-dl-btn" style="margin-top:12px;width:100%;padding:10px;background:rgba(80,227,164,.15);border:1px solid rgba(80,227,164,.3);border-radius:7px;color:#50e3a4;cursor:pointer;font-size:13px;font-family:'IBM Plex Sans',sans-serif;font-weight:600;transition:all .2s" data-hov>⬇ Download static HTML</button>
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="btn btn-secondary" data-action="closeModal" data-arg="export-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="card-menu" role="menu" hidden>
+  <button type="button" role="menuitem" id="menu-open" data-action="openFromMenu" data-arg="url">↗ Open</button>
+  <button type="button" role="menuitem" id="menu-open-local" data-action="openFromMenu" data-arg="local">⌂ Open local <span id="menu-local-hint"></span></button>
+</div>
+
+</div><!-- #app-shell -->
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

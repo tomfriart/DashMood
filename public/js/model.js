@@ -128,7 +128,7 @@ export function mergeTabs(current, incoming, mode) {
   const result = [...current];
   for (const tab of incoming) {
     const index = result.findIndex(t => t.id === tab.id);
-    if (index >= 0) result[index] = tab;
+    if (tab.id && index >= 0) result[index] = tab;
     else result.push(tab);
   }
   return result;

@@ -27,8 +27,7 @@ item, and ship it as a Docker image with an Unraid template from a private repos
 ## Decisions
 - Node 22, no npm dependencies (http, crypto, fs only). No front-end framework or build step.
 - Data in `/data`: `data.json` (dashboard), `auth.json` (scrypt password hash), `images/`.
-- Every change needs a session (HttpOnly, SameSite=Strict cookie); reading is open. Theme and import ask
-  for the password. Collapsing a column as a visitor is not saved.
+- Every change needs a session (HttpOnly, SameSite=Strict cookie); reading is open. Collapsing a column as a visitor is not saved.
 - Initial password: `DASHMOOD_PASSWORD`, else `changeme` with a reminder after unlocking.
 - Saves carry a revision number; a stale save is refused instead of overwriting.
 - Status checks take an item id, not a URL, so only saved addresses are fetched.

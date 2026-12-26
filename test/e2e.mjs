@@ -1,0 +1,236 @@
+// Browser test. Needs the `playwright` package and a running, fresh server: BASE=http://host:port node test/e2e.mjs
+import { chromium, devices } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const BASE = process.env.BASE || 'http://127.0.0.1:8080';
+const problems = [];
+const watch = page => {
+  page.on('pageerror', e => problems.push(`pageerror: ${e.message}`));
+  page.on('console', m => {
+    // Fonts, favicons and the public IP lookup need the internet and are not part of the test.
+    if (m.type() === 'error' && !/Failed to load resource|wtfismyip|fonts\./.test(m.text())) problems.push(`console: ${m.text()}`);
+  });
+};
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
+await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.fulfill({ status: 200, contentType: 'text/plain', body: '' }));
+const page = await context.newPage();
+watch(page);
+const step = name => console.log('ok', name);
+const saved = async () => (await (await fetch(`${BASE}/api/data`)).json()).data;
+const settle = () => page.waitForTimeout(900);
+
+await page.goto(BASE);
+await page.locator('.empty-tab').waitFor();
+assert.equal(await page.locator('a.card').count(), 0);
+step('empty start');
+
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'wrong');
+await page.keyboard.press('Enter');
+await page.locator('#pw-unlock-error', { hasText: 'Incorrect' }).waitFor();
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+await page.locator('#default-pw-warning').waitFor();
+step('unlock');
+
+await page.click('.ghost-col');
+await page.fill('#inp-col-name', 'Media');
+await page.keyboard.press('Enter');
+await page.click('.ghost-item');
+await page.fill('#inp-name', 'Plex <b>');
+await page.fill('#inp-url', `${BASE}/healthz`);
+await page.fill('#inp-local-url', '127.0.0.1:8080/healthz?local');
+await page.fill('#tag-raw', 'tv');
+await page.keyboard.press('Enter');
+assert.equal(await page.locator('#item-modal.open').count(), 1, 'Enter in tag field must not close the dialog');
+await page.fill('#inp-note', 'line');
+await page.locator('#inp-note').press('Enter');
+assert.equal(await page.locator('#item-modal.open').count(), 1, 'Enter in note must not close the dialog');
+await page.check('#inp-status');
+await page.click('#item-save-btn');
+await settle();
+let data = await saved();
+assert.equal(data.tabs[0].columns[0].items[0].localUrl, '127.0.0.1:8080/healthz?local');
+assert.deepEqual(data.tabs[0].columns[0].items[0].tags, ['tv']);
+assert.equal(await page.locator('.card-name').first().textContent(), 'Plex <b>');
+await page.locator('.card-icon-wrap.up').waitFor({ timeout: 8000 });
+step('add column and item, status check');
+
+const open = async (button) => {
+  const [popup] = await Promise.all([context.waitForEvent('page'), button()]);
+  await popup.waitForLoadState();
+  const url = popup.url();
+  await popup.close();
+  return url;
+};
+await page.click('[data-action="toggleEditMode"]');
+await page.locator('body:not(.edit-mode)').waitFor();
+assert.equal(await open(() => page.click('a.card')), `${BASE}/healthz`);
+await page.click('a.card', { button: 'right' });
+await page.locator('#card-menu:not([hidden])').waitFor();
+assert.equal(await open(() => page.click('#menu-open-local')), 'http://127.0.0.1:8080/healthz?local');
+await page.click('a.card', { button: 'right' });
+assert.equal(await open(() => page.click('#menu-open')), `${BASE}/healthz`);
+step('left click and both context menu entries');
+
+await page.keyboard.press('/');
+await page.fill('#search-inp', 'plex');
+await page.locator('#search-results-overlay a.card').click({ button: 'right' });
+assert.equal(await page.locator('#menu-open-local').isEnabled(), true);
+await page.keyboard.press('Escape');
+await page.keyboard.press('Escape');
+step('search results have the menu');
+
+assert.equal(await page.locator('.gradient-btn').isVisible(), false);
+assert.equal(await page.locator('.export-btn').isVisible(), false);
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+await page.click('.gradient-btn');
+await page.locator('#gradient-modal.open').waitFor();
+await page.locator('.preset-card').nth(3).click();
+await page.click('#gradient-modal [data-action="closeGradientModal"]');
+assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--h-from')), '#2d35a0');
+await page.click('.gradient-btn');
+await page.click('#skin-btn-win11');
+await page.click('#skin-btn-default');
+await page.locator('.preset-card').nth(1).click();
+await page.click('[data-action="applyGradient"]');
+await settle();
+assert.equal((await saved()).gradient.from, '#0a4d7a');
+step('theme preview, cancel, apply');
+
+await page.click('.export-btn');
+await page.click('#ep-tab-import');
+const old = { version: '1.19.5', exported: '2026-01-01T00:00:00Z', tabs: [{ id: 'tab-old', label: 'Old', icon: 'svg:server', colCount: 3, columns: [
+  { id: 'c-old', icon: '★', title: 'Legacy', collapsed: false, items: [
+    { id: 1, name: 'Router', desc: 'd', url: 'https://example.com', icon: 'images/missing.png', note: '**n**', tags: ['net'], accent: '#f06060', statusCheck: false },
+    { id: 2, name: 'Bad', desc: '', url: 'javascript:alert(1)', icon: '<img src=x onerror=alert(1)>', note: '', tags: [], accent: '', statusCheck: false }] }] }] };
+await page.fill('#import-ta', '{not json');
+await page.click('[data-action="doImport"]');
+await page.locator('#import-msg', { hasText: 'Error' }).waitFor();
+await page.fill('#import-ta', JSON.stringify(old));
+await page.click('[data-action="doImport"]');
+await page.locator('#import-msg', { hasText: '1 added' }).waitFor();
+await page.click('#export-modal [data-action="closeModal"]');
+await settle();
+data = await saved();
+assert.equal(data.tabs.length, 2);
+const ids = data.tabs.flatMap(t => t.columns.flatMap(c => c.items.map(i => i.id)));
+assert.equal(new Set(ids).size, ids.length);
+await page.locator('[data-action="switchTab"]', { hasText: 'Old' }).click();
+assert.equal(await page.locator('a.card', { hasText: 'Bad' }).getAttribute('href'), '#');
+step('import of a 1.19.5 export');
+
+// Tabs, settings, tags, images, logo, delete and undo.
+await page.click('.add-tab-btn');
+await page.fill('#inp-tab-name', 'Third');
+await page.keyboard.press('Enter');
+await page.locator('[data-action="duplicateTab"]').last().click();
+await page.locator('[data-action="openTabSettings"]').last().click();
+await page.click('#col-count-row button:nth-child(2)');
+await page.click('[data-action="closeTabSettings"]');
+await page.locator('[data-action="deleteTab"]').last().click();
+await page.click('#confirm-ok-btn');
+await page.keyboard.press('Control+z');
+await page.locator('[data-action="openTabIconModal"]').last().click();
+await page.locator('#tab-svg-icon-grid .emoji-btn').first().click();
+await page.click('[data-action="saveTabIcon"]');
+await page.click('[data-action="openSettings"]');
+await page.click('#settings-compact-btn');
+await page.click('#settings-compact-btn');
+await page.click('#stab-tags');
+const row = page.locator('.tag-mgr-row', { hasText: '#tv' });
+await row.locator('input').fill('television');
+await row.locator('.tag-mgr-rename').click();
+await page.locator('.tag-mgr-row', { hasText: '#television' }).waitFor();
+await page.keyboard.press('Escape');
+await page.click('#logo-el');
+await page.click('#logo-modal [data-action="openLogoBrowser"]');
+await page.setInputFiles('#logo-upload-input', { name: 'dot.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><circle cx="4" cy="4" r="4" fill="red"/></svg>') });
+await page.click('[data-action="doLogoUpload"]');
+await page.locator('#logo-browser-grid img').first().click();
+await page.click('#logo-modal [data-action="saveLogo"]');
+await settle();
+data = await saved();
+assert.equal(data.logo, 'images/dot.svg');
+assert.equal(data.tabs.length, 4);
+assert.ok(data.tabs.at(-1).icon.startsWith('svg:'));
+assert.equal(data.tabs.at(-1).colCount, 2);
+step('tabs, undo, settings, tags, logo upload');
+
+// Columns, move, duplicate, notes, drag.
+await page.locator('[data-action="switchTab"]').first().click();
+await page.locator('.card').first().hover();
+await page.locator('[data-action="dupeItem"]').first().click();
+await page.click('.ghost-col');
+await page.fill('#inp-col-name', 'Second');
+await page.keyboard.press('Enter');
+await page.locator('a.card').first().dragTo(page.locator('.card-list').nth(1));
+await settle();
+assert.equal((await saved()).tabs[0].columns[1].items.length, 1);
+// As before, the note button shows outside edit mode; notes are edited in the item dialog.
+await page.locator('.card').first().hover();
+await page.locator('[data-action="editItem"]').first().click();
+await page.fill('#inp-note', 'hello **note**');
+await page.click('#item-save-btn');
+await settle();
+await page.click('[data-action="toggleEditMode"]');
+await page.locator('.card-wrap', { has: page.locator('.note-dot') }).first().hover();
+await page.locator('.card-note-btn:visible').first().click();
+assert.equal(await page.inputValue('#global-notes-ta'), 'hello **note**');
+await page.locator('[data-action="closeGlobalNote"]').click();
+await page.keyboard.press('e');
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await page.locator('body.edit-mode').waitFor();
+step('duplicate, drag, note');
+
+await page.click('.export-btn');
+assert.ok(JSON.parse(await page.inputValue('#export-ta')).tabs.length === 4);
+await page.click('#ep-tab-static');
+const [file] = await Promise.all([page.waitForEvent('download'), page.click('#static-dl-btn')]);
+const html = await readFile(await file.path(), 'utf8');
+await page.click('#export-modal [data-action="closeModal"]');
+const still = await context.newPage();
+watch(still);
+await still.setContent(html);
+await still.locator('a.card').first().click({ button: 'right' });
+assert.equal(await still.locator('#m-local').isEnabled(), true);
+await still.locator('#q').fill('zzz');
+assert.equal(await still.locator('a.card:visible').count(), 0);
+await still.close();
+step('export and static file');
+
+await page.click('.version-badge');
+await page.locator('.changelog-entry').first().waitFor();
+await page.keyboard.press('Escape');
+
+// Long press on a phone opens the menu and does not follow the link.
+const phone = await browser.newContext({ ...devices['iPhone 13'] });
+await phone.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.fulfill({ status: 200, body: '' }));
+const mobile = await phone.newPage();
+watch(mobile);
+await mobile.goto(BASE);
+await mobile.locator('a.card').first().waitFor();
+await mobile.evaluate(async () => {
+  const card = document.querySelector('a.card');
+  const box = card.getBoundingClientRect();
+  const touch = new Touch({ identifier: 1, target: card, clientX: box.x + 30, clientY: box.y + 20 });
+  card.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch], changedTouches: [touch] }));
+  await new Promise(r => setTimeout(r, 700));
+  card.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch] }));
+  card.click();
+});
+await mobile.locator('#card-menu:not([hidden])').waitFor();
+assert.equal(phone.pages().length, 1);
+step('long press');
+
+await page.screenshot({ path: process.env.SHOT || '/tmp/dashmood.png' });
+await browser.close();
+assert.deepEqual(problems, []);
+console.log('ALL PASSED');
