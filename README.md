@@ -103,3 +103,7 @@ DATA_DIR=./data npm start   # http://localhost:8080
 
 A push to `main` runs the tests and publishes `ghcr.io/tomfriart/dashmood:latest`. A `v*` tag also
 publishes that version number.
+
+## License
+
+[MIT](LICENSE)
