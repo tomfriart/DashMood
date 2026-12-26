@@ -1,4 +1,4 @@
-# One-off: give the builds made before versioned releases a version tag and a GitHub release.
+# One-off: give the builds made before versioned releases a version tag.
 name: retag
 on: workflow_dispatch
 permissions:
@@ -21,8 +21,6 @@ jobs:
       - run: |
           while read -r version commit digest; do
             docker buildx imagetools create --prefer-index=false -t "$IMAGE:$version" "$IMAGE@sha256:$digest"
-            node .github/scripts/notes.mjs "$version" > notes.md
-            gh release view "v$version" >/dev/null 2>&1 || gh release create "v$version" --target "$commit" --latest=false --title "DashMood $version" --notes-file notes.md
           done <<'LIST'
           2.0.0 cd5052e9cdbea2534396fe366f1db6d9e7fb8c68 c749848ed53c34b99e4c2aae1d292c03d7a7a17dae327e59ed742727830c8bca
           2.1.0 329d88920da0cda223137020c38e0df4cee12245 85a76b0256c6877a5dcbbec8eb4ddb98233c5f8b8a6d04e2d102e68891f26374
