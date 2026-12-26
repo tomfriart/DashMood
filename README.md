@@ -25,7 +25,7 @@ Copy `unraid/dashmood.xml` to `/boot/config/plugins/dockerMan/templates-user/my-
 ## Plain Docker
 
 ```sh
-docker run -d --name dashmood -p 8087:8080 -v /path/to/data:/data ghcr.io/tomfriart/dashmood:latest
+docker run -d --name dashmood -p 8095:8080 -v /path/to/data:/data ghcr.io/tomfriart/dashmood:latest
 ```
 
 ## Password
