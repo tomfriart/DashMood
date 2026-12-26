@@ -7,6 +7,18 @@ A self-hosted link dashboard with a second, **local** address for every item.
 - **Left-click** a card to open its normal URL.
 - **Right-click** (long-press on touch) to choose **Open** or **Open local**.
 
+## Screenshots
+
+All services and addresses shown are made up.
+
+![Dashboard with the Unraid colour preset](docs/screenshots/dashboard.png)
+
+| Right-click for the local URL | Editing an item |
+| --- | --- |
+| ![Menu with Open and Open local](docs/screenshots/local-url-menu.png) | ![Item dialog with URL and local URL fields](docs/screenshots/edit-item.png) |
+
+![Material 3 Expressive skin](docs/screenshots/material-3.png)
+
 ## Features
 
 - Tabs and columns with drag and drop, custom icons and an adjustable column count
