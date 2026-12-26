@@ -79,6 +79,7 @@ export function save() {
   clearTimeout(timer);
   timer = setTimeout(flush, 400);
 }
+export const hasUnsaved = () => dirty;
 window.addEventListener('beforeunload', event => {
   if (!dirty && !running) return;
   flush();

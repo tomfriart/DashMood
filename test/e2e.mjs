@@ -19,6 +19,19 @@ const page = await context.newPage();
 watch(page);
 const step = name => console.log('ok', name);
 const saved = async () => (await (await fetch(`${BASE}/api/data`)).json()).data;
+// Waits for the server to hold what the test expects, however long the save takes.
+const until = async check => {
+  const deadline = Date.now() + 10_000;
+  let data = await saved();
+  while (!check(data)) {
+    if (Date.now() > deadline) throw new Error(`not saved in time; 409s: ${conflicts}; status: ${await page.locator('#save-status').textContent()}`);
+    await page.waitForTimeout(100);
+    data = await saved();
+  }
+  return data;
+};
+let conflicts = 0;
+page.on('response', r => { if (r.status() === 409) conflicts += 1; });
 const settle = () => page.waitForTimeout(900);
 
 await page.goto(BASE);
@@ -117,9 +130,7 @@ await page.fill('#import-ta', JSON.stringify(old));
 await page.click('[data-action="doImport"]');
 await page.locator('#import-msg', { hasText: '1 added' }).waitFor();
 await page.click('#export-modal [data-action="closeModal"]');
-await settle();
-data = await saved();
-assert.equal(data.tabs.length, 2);
+data = await until(d => d.tabs.length === 2);
 const ids = data.tabs.flatMap(t => t.columns.flatMap(c => c.items.map(i => i.id)));
 assert.equal(new Set(ids).size, ids.length);
 await page.locator('[data-action="switchTab"]', { hasText: 'Old' }).click();
@@ -209,6 +220,29 @@ step('export and static file');
 await page.click('.version-badge');
 await page.locator('.changelog-entry').first().waitFor();
 await page.keyboard.press('Escape');
+
+assert.equal(conflicts, 0, 'no save may be refused while only one window edits');
+
+// A save from a stale window is refused and the newer data is shown.
+const current = await (await fetch(`${BASE}/api/data`)).json();
+const login = await fetch(`${BASE}/api/login`, { method: 'POST', headers: { 'X-Requested-With': 'test' }, body: JSON.stringify({ password: 'changeme' }) });
+current.data.title = 'From elsewhere';
+await fetch(`${BASE}/api/data`, { method: 'PUT', headers: { 'X-Requested-With': 'test', Cookie: login.headers.get('set-cookie').split(';')[0] }, body: JSON.stringify(current) });
+await page.fill('#inp-subtitle', 'stale edit');
+await page.locator('#save-status', { hasText: 'Changed elsewhere' }).waitFor();
+assert.equal(await page.inputValue('#inp-title'), 'From elsewhere');
+assert.equal((await saved()).title, 'From elsewhere');
+step('stale window cannot overwrite');
+
+// An expired session asks for the password again and then saves the pending change.
+await context.clearCookies();
+await page.fill('#inp-subtitle', 'kept');
+await page.locator('#pw-unlock-modal.open').waitFor();
+await page.fill('#pw-unlock-inp', 'changeme');
+await page.keyboard.press('Enter');
+await settle();
+assert.equal((await saved()).subtitle, 'kept');
+step('expired session keeps the change');
 
 // Long press on a phone opens the menu and does not follow the link.
 const phone = await browser.newContext({ ...devices['iPhone 13'] });

@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { $, register, openModal, closeModal, focusSoon, invalid } from './dom.js';
-import { state, hooks, load, save, flush, hideToast } from './state.js';
+import { state, hooks, load, save, flush, hideToast, hasUnsaved } from './state.js';
 import { closeNotes } from './notes.js';
 
 function setEditMode(on) {
@@ -23,6 +23,8 @@ function askPassword() {
 export async function exitEditMode() {
   closeNotes();
   await flush();
+  // Leaving now would lose a change the server has not accepted.
+  if (hasUnsaved()) return;
   hideToast();
   setEditMode(false);
   await api.logout().catch(() => {});
