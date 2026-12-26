@@ -11,7 +11,7 @@ A self-hosted link dashboard with a second, **local** address for every item.
 - Optional local URL (`ip:port`) per item
 - Search across all tabs, tags, accent colours and Markdown notes
 - Reachability indicator per item
-- Themes, gradient presets and Windows 11, macOS and Material 3 Expressive skins
+- Themes, gradient presets (including Unraid) and Windows 11, macOS and Material 3 Expressive skins
 - Image uploads for item icons and the logo
 - JSON export and import, and a standalone read-only HTML export
 - Password-protected editing with undo
@@ -29,14 +29,7 @@ wget -O /boot/config/plugins/dockerMan/templates-user/my-DashMood.xml \
   https://raw.githubusercontent.com/tomfriart/DashMood/main/unraid/dashmood.xml
 ```
 
-**2. Only if pulling the image is refused (`denied` or `unauthorized`)**, the image is not public. Log in with
-a classic GitHub token that has only the `read:packages` scope:
-
-```sh
-docker login ghcr.io -u <github-user>
-```
-
-**3. Add the container.** Go to **Docker → Add Container**, pick **DashMood** under *Template*, check the
+**2. Add the container.** Go to **Docker → Add Container**, pick **DashMood** under *Template*, check the
 port and data path, and click **Apply**. The dashboard is then at `http://<server-ip>:8095`.
 
 | Setting | Default | |
